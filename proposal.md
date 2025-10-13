@@ -7,7 +7,7 @@
 ### **Stakeholder**
 **Jen Litteral** – *Maine Redevelopment Land Bank Authority (MRLBA)*  
 **Dan Black** – *Maine Redevelopment Land Bank Authority (MRLBA)*
-**Analytics Capstone team** *Roux Institute*
+**Analytics Capstone team** - *Roux Institute*
 
 ### **Team**
 
@@ -21,7 +21,8 @@
 
 Maine is in the midst of a housing crisis, yet hundreds of properties sit unused or in disrepair across the state. We want to help MLRBA revitalize these properties by building an interactive GIS platform that integrates EPA brownfield data, parcel records, ownership information, and contamination status to enable data-driven redevelopment decisions across all 482 Maine municipalities.
 
-### **Data Description:** The platform integrates EPA ACRES brownfield database (32,292+ national properties, significant Maine representation), Maine GeoLibrary statewide parcel dataset, Maine DEP remediation sites database (weekly updates), Vision Government Solutions assessment data (36 municipalities), EPA Cleanups in My Community (CIMC) bimonthly updates, closed schools, utility shutoffs, USPS vacancy indicators, public ownership records, foreclosure data, and E911 address data.
+### **Data Description:** 
+The platform integrates EPA ACRES brownfield database (32,292+ national properties, significant Maine representation), Maine GeoLibrary statewide parcel dataset, Maine DEP remediation sites database (weekly updates), Vision Government Solutions assessment data (36 municipalities), EPA Cleanups in My Community (CIMC) bimonthly updates, closed schools, utility shutoffs, USPS vacancy indicators, public ownership records, foreclosure data, and E911 address data.
 
 ### **Dataset Access:** 
 - EPA CIMC: https://map22.epa.gov/cimc/ (interactive map, CSV/Excel downloads)
