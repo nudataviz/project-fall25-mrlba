@@ -5,8 +5,10 @@
 
 
 ### **Stakeholder**
-**Analytics Capstone team** - *Roux Institute*
+**Analytics Capstone Team** - *Roux Institute*
+
 **Jen Litteral** – *Maine Redevelopment Land Bank Authority (MRLBA)*  
+
 **Dan Black** – *Maine Redevelopment Land Bank Authority (MRLBA)*
 
 ### **Team**
