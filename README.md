@@ -114,6 +114,7 @@ Additional data sources include:
 ## Repository Structure
 ```
 /
+├── MaineViz/src/eda.md # File explaining initial Exploratory Data Analysis
 ├── data/               # Data files and preprocessing scripts
 ├── visualizations/     # Visualization implementations
 ├── docs/              # Project documentation
