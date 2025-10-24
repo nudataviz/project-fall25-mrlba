@@ -34,10 +34,10 @@ import * as duckdb from "npm:@duckdb/duckdb-wasm";
 import {DuckDBClient} from "npm:@observablehq/duckdb";
 const db = await DuckDBClient.of({
   asset:             FileAttachment("data/asset.parquet"),
-  identity:          FileAttachment("data/identity.parquet"),
-  asset_identity:    FileAttachment("data/asset_identity.parquet"),
-  gis_feature:       FileAttachment("data/gis_feature.parquet"),
-  gis_layer:         FileAttachment("data/gis_layer.parquet"),
+  //identity:          FileAttachment("data/identity.parquet"),
+  //asset_identity:    FileAttachment("data/asset_identity.parquet"),
+  //gis_feature:       FileAttachment("data/gis_feature.parquet"),
+  //gis_layer:         FileAttachment("data/gis_layer.parquet"),
   brownfield:        FileAttachment("data/brownfield.parquet")
 });
 
