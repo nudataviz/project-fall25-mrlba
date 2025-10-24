@@ -84,6 +84,30 @@ SELECT DISTINCT zip_code FROM asset;
 | 04106     |
 | NULL      |
 
+
+### Make parquet files from DuckDB tables in the DuckDB CLI
+
+```
+CREATE TABLE asset AS
+SELECT *
+FROM read_csv_auto(
+  'asset.csv',
+  HEADER = TRUE,
+  max_line_size = 100000000
+);
+
+CREATE TABLE brownfield AS
+SELECT *
+FROM read_csv_auto(
+  'brownfield.csv',
+  HEADER = TRUE,
+  max_line_size = 100000000
+);
+
+COPY asset TO 'asset.parquet' (FORMAT PARQUET);
+COPY brownfield TO 'brownfield.parquet' (FORMAT PARQUET);
+```
+
 ### Description of results
 
 The data in asset is complex. It is going to take more time to work through it and understand what we need to extract. Of course, this is just one table--there are over 140 csv files just from Tolemi, though many are reference or supplemental tables. From the user guide on the data:
