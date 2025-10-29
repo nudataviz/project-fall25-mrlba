@@ -72,13 +72,12 @@ display(chart)
 
 
 ```js echo
-const brownfield_sites_result = await db.sql`
-SELECT
-      a.polygon
-  FROM asset AS a
-  LEFT JOIN brownfield AS b
-      ON a.id = b.swarm_asset_id
-      where b.value IS NOT NULL;`;
+const brownfield_sites_result = await db.sql
+    `SELECT
+        a.polygon
+    FROM asset AS a
+    JOIN brownfield AS b
+        ON a.id = b.swarm_asset_id`;
 
 const brownfield_sites = brownfield_sites_result.toArray();
 display(brownfield_sites);
