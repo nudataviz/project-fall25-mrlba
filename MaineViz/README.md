@@ -4,6 +4,10 @@ Data files in shared folder in OneDrive: https://northeastern-my.sharepoint.com/
 
 Folder with relevant file: MRLBA-Tolemi-Roux-Xfer/asset_cejst_additionalchars_demographics_supplemental_tables.zip
 
+MRLBA-Tolemi-Roux-Xfer/asset_master_table.zip/asset_master_table/asset.csv
+
+
+
 Folder is from Dan Koloski, called MRLBA-Tolemi-Roux-Xfer
 
 [Instructions](https://discuss.python.org/t/how-to-convert-a-csv-file-to-parquet-without-rle-dictionary-encoding-error-message/18786) to create parquet files in python:
