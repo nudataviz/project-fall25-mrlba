@@ -1,5 +1,17 @@
 # MaineViz
 
+Data files in shared folder in OneDrive:
+
+[Instructions](https://discuss.python.org/t/how-to-convert-a-csv-file-to-parquet-without-rle-dictionary-encoding-error-message/18786) to create parquet files in python:
+```python
+import pandas as pd
+df = pd.read_csv("me_maine_redevelopment_land_bank_epa_brownfield_sites_86314_base.csv") 
+df.to_parquet("brownfield.parquet")
+
+df = pd.read_csv("asset.csv") 
+df.to_parquet("asset.parquet")
+```
+
 This is an [Observable Framework](https://observablehq.com/framework/) app. To install the required dependencies, run:
 
 ```
