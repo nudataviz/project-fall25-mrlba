@@ -1,6 +1,8 @@
 # MaineViz
 
-Data files in shared folder in OneDrive:
+Data files in shared folder in OneDrive: https://northeastern-my.sharepoint.com/shared?id=%2Fpersonal%2Fd%5Fkoloski%5Fnortheastern%5Fedu%2FDocuments%2FMRLBA%2DTolemi%2DRoux%2DXfer&listurl=%2Fpersonal%2Fd%5Fkoloski%5Fnortheastern%5Fedu%2FDocuments
+
+Folder is from Dan Koloski, called MRLBA-Tolemi-Roux-Xfer
 
 [Instructions](https://discuss.python.org/t/how-to-convert-a-csv-file-to-parquet-without-rle-dictionary-encoding-error-message/18786) to create parquet files in python:
 ```python
