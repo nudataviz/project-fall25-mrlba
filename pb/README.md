@@ -2,16 +2,6 @@
 
 PB notes
 
-## NEXT STEPS
-
-* use python to merge brownfield data with asset data
-  * join on "id" in asset.csv and "swarm_asset_id" in the brownfield CSV
-* keep the two ids, address (JSON), location (lon/lat), polygon
-* save the output to a single parquet file
-* see what kind of performance you can get when filtering by census geography (e.g., county, tract) 
-* try plotting the multipolygon
-* google "convert multipolygon to geojson in javascript" for a hint
-
 ## requirements
 
 * A suitable version of "pyarrow" or "fastparquet" is required for parquet support in pandas
@@ -29,17 +19,26 @@ conda install conda-forge::fastparquet
 
 ## source data
 
-* sharepoint site with data
-  * https://northeastern-my.sharepoint.com/:f:/r/personal/d_koloski_northeastern_edu/Documents/MRLBA-Tolemi-Roux-Xfer?csf=1&web=1&e=TAfMok
-* **asset_acs_supplemental_tables.zip**
+* dataviz-student repo
+  * https://github.com/nudataviz/project-fall25-RachelSchoenberg
+* Dan Koloski's sharepoint site with data...
+  * https://northeastern-my.sharepoint.com/:f:/r/personal/d_koloski_northeastern_edu/Documents/MRLBA-Tolemi-Roux-Xfer?csf=1&web=1&e=xvQq2b
+  * the following files must be downloaded by hand and put in ../data
+* **asset_master_table.zip**
   * this has one CSV file -- "asset.csv" -- this has MULTIPOLYGONs for assets
-  * "asset.csv" has no column "asset_id" but there is a column called "id" containing an 8-digit integer
+  * I created `head data/asset.csv > asset-head.csv` by hand
+  * "asset.csv" has no column called "asset_id" but there is a column called "id" containing an 8-digit integer
   * I'll presume that "id" in "asset.csv" is the "asset_id" mentioned in "mlrba-data.pdf"
 * **asset_cejst_additionalchars_demographics_supplemental_tables.zip**
   * this has many CSV files and must be unzipped -- students wanted this file
-  * brownfield data: data/me_maine_redevelopment_land_bank_epa_brownfield_sites_86314_base.csv
+  * **brownfield data**
+    * data/me_maine_redevelopment_land_bank_epa_brownfield_sites_86314_base.csv
   * there are 400+ rows
   * one column is "swarm_asset_id" -- that's seems to be the only column of interest
+  * **fix_and_flip data**
+    * data/me_maine_redevelopment_land_bank_fix_and_flip_event_86295_base.csv  
+    * there's one column called "swarm_asset_ids" that has an 8-digit integer with curly braces!
+  * **bottom line** -- the ids needed to merge content with polygons apparently exists in each CSV, but it's a mishmash
 * **asset_acs_supplemental_tables.zip**
   * I got this file -- I haven't use it yet
 
@@ -47,8 +46,9 @@ conda install conda-forge::fastparquet
 
 * **README_TolemiDataset-ALY6989Sep2025.docx** -- sharepoint file that I printed to "mrlba-data.pdf"
 * **assets**
-  * "asset_id" in master tables and either
+  * "asset_id" in master tables and either...
   * “asset_id” or "swarm_asset_id" in many referring tables
+  * **my asssessment:** there's a mishmash of ids and a lot of inconsistency, which will need to cleaned up
 * **GIS features** 
   * GIS Features information will be referenced by a “gis_feature_id” or “swarm_gis_feature_id”
   * GIS features have a gis_layer_id which describes what they are. 
