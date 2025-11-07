@@ -68,18 +68,18 @@ try {
 } catch (error) {
   console.error("Error fetching Maine schools data:", error);
   // Fallback sample data
-  schools = [
-    {id: "230003000301", name: "Portland High School", type: "high", ownership: "public", lat: 43.6591, lon: -70.2568, city: "Portland", enrollment: 1200, address: "284 Cumberland Ave", county: "Cumberland", locale: "11"},
-    {id: "230003000302", name: "Deering High School", type: "high", ownership: "public", lat: 43.6733, lon: -70.2903, city: "Portland", enrollment: 1100, address: "370 Stevens Ave", county: "Cumberland", locale: "11"},
-    {id: "230162000650", name: "Yarmouth Elementary School", type: "elementary", ownership: "public", lat: 43.7979, lon: -70.1864, city: "Yarmouth", enrollment: 450, address: "101 McCartney St", county: "Cumberland", locale: "21"},
-    {id: "230063000410", name: "Brunswick High School", type: "high", ownership: "public", lat: 43.9145, lon: -69.9653, city: "Brunswick", enrollment: 900, address: "116 Maquoit Rd", county: "Cumberland", locale: "12"},
-    {id: "230024000180", name: "Bangor High School", type: "high", ownership: "public", lat: 44.8012, lon: -68.7712, city: "Bangor", enrollment: 1500, address: "885 Broadway", county: "Penobscot", locale: "12"},
-    {id: "230078000460", name: "Lewiston High School", type: "high", ownership: "public", lat: 44.1009, lon: -70.2148, city: "Lewiston", enrollment: 1400, address: "156 East Ave", county: "Androscoggin", locale: "12"},
-    {id: "230006000050", name: "Augusta Cony High School", type: "high", ownership: "public", lat: 44.3106, lon: -69.7795, city: "Augusta", enrollment: 700, address: "60 Pierce Dr", county: "Kennebec", locale: "13"},
-    {id: "230015000130", name: "Biddeford High School", type: "high", ownership: "public", lat: 43.4926, lon: -70.4534, city: "Biddeford", enrollment: 950, address: "20 Maplewood Ave", county: "York", locale: "12"},
-    {id: "230135000590", name: "Saco Middle School", type: "middle", ownership: "public", lat: 43.5009, lon: -70.4428, city: "Saco", enrollment: 550, address: "112 Buxton Rd", county: "York", locale: "21"},
-    {id: "230003000305", name: "Reiche Elementary School", type: "elementary", ownership: "public", lat: 43.6615, lon: -70.2553, city: "Portland", enrollment: 350, address: "166 Brackett St", county: "Cumberland", locale: "11"}
-  ];
+  // schools = [
+  //   {id: "230003000301", name: "Portland High School", type: "high", ownership: "public", lat: 43.6591, lon: -70.2568, city: "Portland", enrollment: 1200, address: "284 Cumberland Ave", county: "Cumberland", locale: "11"},
+  //   {id: "230003000302", name: "Deering High School", type: "high", ownership: "public", lat: 43.6733, lon: -70.2903, city: "Portland", enrollment: 1100, address: "370 Stevens Ave", county: "Cumberland", locale: "11"},
+  //   {id: "230162000650", name: "Yarmouth Elementary School", type: "elementary", ownership: "public", lat: 43.7979, lon: -70.1864, city: "Yarmouth", enrollment: 450, address: "101 McCartney St", county: "Cumberland", locale: "21"},
+  //   {id: "230063000410", name: "Brunswick High School", type: "high", ownership: "public", lat: 43.9145, lon: -69.9653, city: "Brunswick", enrollment: 900, address: "116 Maquoit Rd", county: "Cumberland", locale: "12"},
+  //   {id: "230024000180", name: "Bangor High School", type: "high", ownership: "public", lat: 44.8012, lon: -68.7712, city: "Bangor", enrollment: 1500, address: "885 Broadway", county: "Penobscot", locale: "12"},
+  //   {id: "230078000460", name: "Lewiston High School", type: "high", ownership: "public", lat: 44.1009, lon: -70.2148, city: "Lewiston", enrollment: 1400, address: "156 East Ave", county: "Androscoggin", locale: "12"},
+  //   {id: "230006000050", name: "Augusta Cony High School", type: "high", ownership: "public", lat: 44.3106, lon: -69.7795, city: "Augusta", enrollment: 700, address: "60 Pierce Dr", county: "Kennebec", locale: "13"},
+  //   {id: "230015000130", name: "Biddeford High School", type: "high", ownership: "public", lat: 43.4926, lon: -70.4534, city: "Biddeford", enrollment: 950, address: "20 Maplewood Ave", county: "York", locale: "12"},
+  //   {id: "230135000590", name: "Saco Middle School", type: "middle", ownership: "public", lat: 43.5009, lon: -70.4428, city: "Saco", enrollment: 550, address: "112 Buxton Rd", county: "York", locale: "21"},
+  //   {id: "230003000305", name: "Reiche Elementary School", type: "elementary", ownership: "public", lat: 43.6615, lon: -70.2553, city: "Portland", enrollment: 350, address: "166 Brackett St", county: "Cumberland", locale: "11"}
+  // ];
 }
 ```
 
@@ -157,8 +157,8 @@ const map = Plot.plot({
       y: "lat",
       r: 4,
       fill: "type",
-      stroke: d => d.ownership === "private" ? "#000" : null,
-      strokeWidth: 1.5,
+      //stroke: d => d.ownership === "private" ? "#000" : null,
+      //strokeWidth: 1.5,
       title: d => `${d.name}\n${d.city}, ME\n${d.type.charAt(0).toUpperCase() + d.type.slice(1)} • ${d.ownership.charAt(0).toUpperCase() + d.ownership.slice(1)}\nEnrollment: ${d.enrollment ? d.enrollment.toLocaleString() : 'N/A'}`,
       tip: true
     })
