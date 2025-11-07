@@ -163,3 +163,19 @@ display(chart)
 
 
 
+### Cool Stuff
+
+<a href="https://observablehq.com/framework/markdown#grids">Grids</a>
+<div class="grid grid-cols-4">
+  <div class="card"><h1>A</h1></div>
+  <div class="card"><h1>B</h1></div>
+  <div class="card"><h1>C</h1></div>
+  <div class="card"><h1>D</h1></div>
+</div>
+
+<a href="https://observablehq.com/framework/markdown#cards">Cards</a>
+<div class="card" style="max-width: 640px;">
+  <h2>It gets hotter during summer</h2>
+  <h3>And months have 28–31 days</h3>
+  ${Plot.cell(weather.slice(-365), {x: (d) => d.date.getUTCDate(), y: (d) => d.date.getUTCMonth(), fill: "temp_max", tip: true, inset: 0.5}).plot({marginTop: 0, height: 240, padding: 0})}
+</div>
