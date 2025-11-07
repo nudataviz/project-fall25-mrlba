@@ -1,5 +1,25 @@
 # MaineViz
 
+Data files in shared folder in OneDrive: https://northeastern-my.sharepoint.com/shared?id=%2Fpersonal%2Fd%5Fkoloski%5Fnortheastern%5Fedu%2FDocuments%2FMRLBA%2DTolemi%2DRoux%2DXfer&listurl=%2Fpersonal%2Fd%5Fkoloski%5Fnortheastern%5Fedu%2FDocuments
+
+Folder with relevant file: MRLBA-Tolemi-Roux-Xfer/asset_cejst_additionalchars_demographics_supplemental_tables.zip
+
+MRLBA-Tolemi-Roux-Xfer/asset_master_table.zip/asset_master_table/asset.csv
+
+
+
+Folder is from Dan Koloski, called MRLBA-Tolemi-Roux-Xfer
+
+[Instructions](https://discuss.python.org/t/how-to-convert-a-csv-file-to-parquet-without-rle-dictionary-encoding-error-message/18786) to create parquet files in python:
+```python
+import pandas as pd
+df = pd.read_csv("me_maine_redevelopment_land_bank_epa_brownfield_sites_86314_base.csv") 
+df.to_parquet("brownfield.parquet")
+
+df = pd.read_csv("asset.csv") 
+df.to_parquet("asset.parquet")
+```
+
 This is an [Observable Framework](https://observablehq.com/framework/) app. To install the required dependencies, run:
 
 ```

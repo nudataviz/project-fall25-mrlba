@@ -79,7 +79,6 @@ display(chart)
 ```js echo
 const brownfield_sites_result = await db.sql
     `SELECT
-        a.id,
         a.polygon
     FROM asset AS a
     JOIN brownfield AS b
