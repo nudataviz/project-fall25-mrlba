@@ -32,6 +32,7 @@ import {feature, mesh} from "npm:topojson-client";
 import * as d3 from "npm:d3";
 import * as duckdb from "npm:@duckdb/duckdb-wasm";
 import {DuckDBClient} from "npm:@observablehq/duckdb";
+
 const db = await DuckDBClient.of({
   asset:             FileAttachment("data/asset.parquet"),
   //identity:          FileAttachment("data/identity.parquet"),
@@ -40,6 +41,8 @@ const db = await DuckDBClient.of({
   //gis_layer:         FileAttachment("data/gis_layer.parquet"),
   brownfield:        FileAttachment("data/brownfield.parquet")
 });
+await db.sql`INSTALL spatial;`;
+await db.sql`LOAD spatial;`;
 
 const us = await FileAttachment("counties-10m.json").json();
 ```
@@ -59,9 +62,12 @@ const chart = Plot.plot({
   height: 610,
   projection: {type: "albers", domain: maine},
   marks: [
-    Plot.geo(counties, {fill: "#e6e6e6", stroke: "#fff", strokeWidth: 0.5} ),
+    Plot.geo(counties, 
+        {fill: "#e6e6e6", 
+        stroke: "#fff", 
+        strokeWidth: 0.5} ),
     maineMesh && Plot.geo(maineMesh, {stroke: "#000", strokeWidth: 0.5}),
-    Plot.dot(brownfieldPoints, {x: "lon", y: "lat", r: 3, fill: "crimson", opacity: 0.8})
+    Plot.dot(brownfieldPoints, {x: "lon", y: "lat", r: 3, fill: "crimson", opacity: 0.8, title: d => d.id}),
   ].filter(Boolean)
 });
 ```
@@ -70,28 +76,28 @@ const chart = Plot.plot({
 display(chart)
 ```
 
-
 ```js echo
-const brownfield_sites_result = await db.sql`
-SELECT
-      a.polygon
-  FROM asset AS a
-  LEFT JOIN brownfield AS b
-      ON a.id = b.swarm_asset_id
-      where b.value IS NOT NULL;`;
+const brownfield_sites_result = await db.sql
+    `SELECT
+        a.id,
+        a.polygon
+    FROM asset AS a
+    JOIN brownfield AS b
+        ON a.id = b.swarm_asset_id`;
 
 const brownfield_sites = brownfield_sites_result.toArray();
 display(brownfield_sites);
 
-const brownfieldPoints = await brownfield_sites
+const brownfieldPoints = brownfield_sites
   .map(d => {
     const wkt = d.polygon;
     if (!wkt) return null;
     const [lon, lat] = centroidFromWKT(wkt);
-    return { lon, lat };
+    return { id: d.id, lon, lat };
   })
   .filter(Boolean);
 ```
+
 
 ```js
 // This block is pure ChatGPT code:
