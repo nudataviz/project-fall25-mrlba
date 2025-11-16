@@ -1,117 +1,67 @@
 #!/usr/bin/env bash
-# created by Cody with LLM code generation assistance
-
 set -o pipefail
 
-MODE=${MODE:-table}
-DEBUG=${DEBUG:-0}
+echo "📡 Fetching Maine public schools locations..." >&2
 
-echo "📡 Fetching Maine public schools from NCES API..." >&2
-
-# Fetch Maine PUBLIC schools
 PUBLIC_URL="https://nces.ed.gov/opengis/rest/services/K12_School_Locations/EDGE_GEOCODE_PUBLICSCH_2324/MapServer/0/query"
-PUBLIC_PARAMS="where=STFIP='23'&outFields=NCESSCH,NAME,STREET,CITY,STATE,ZIP,LAT,LON,NMCNTY,LOCALE&f=json&returnGeometry=false"
-
-PUBLIC_JSON=$(curl -s "${PUBLIC_URL}?${PUBLIC_PARAMS}")
-
-if ! echo "$PUBLIC_JSON" | jq empty 2>/dev/null; then
-  echo "❌ Failed to fetch or parse public schools data from NCES API" >&2
-  exit 1
-fi
+PUBLIC_JSON=$(curl -s "${PUBLIC_URL}?where=STFIP='23'&outFields=*&f=json&returnGeometry=false")
 
 PUBLIC_COUNT=$(echo "$PUBLIC_JSON" | jq '.features | length')
 echo "📦 Found $PUBLIC_COUNT public schools." >&2
 
-# Fetch Maine PRIVATE schools
-echo "📡 Fetching Maine private schools from NCES API..." >&2
+echo "📡 Fetching Maine private schools..." >&2
 
 PRIVATE_URL="https://nces.ed.gov/opengis/rest/services/K12_School_Locations/EDGE_GEOCODE_PRIVATESCH_2324/MapServer/0/query"
-PRIVATE_PARAMS="where=STFIP='23'&outFields=NCESSCH,NAME,STREET,CITY,STATE,ZIP,LAT,LON,NMCNTY,LOCALE&f=json&returnGeometry=false"
-
-PRIVATE_JSON=$(curl -s "${PRIVATE_URL}?${PRIVATE_PARAMS}")
-
-if ! echo "$PRIVATE_JSON" | jq empty 2>/dev/null; then
-  echo "❌ Failed to fetch or parse private schools data from NCES API" >&2
-  exit 1
-fi
+PRIVATE_JSON=$(curl -s "${PRIVATE_URL}?where=STFIP='23'&outFields=*&f=json&returnGeometry=false")
 
 PRIVATE_COUNT=$(echo "$PRIVATE_JSON" | jq '.features | length')
 echo "📦 Found $PRIVATE_COUNT private schools." >&2
 
-# Combine public and private schools, adding a school_type field
-echo "🔗 Combining public and private schools..." >&2
+echo "📡 Fetching detailed CCD data..." >&2
 
-SCHOOLS_JSON=$(jq -n \
+ADMIN_URL="https://nces.ed.gov/opengis/rest/services/K12_School_Locations/EDGE_ADMINDATA_PUBLICSCH_2223/MapServer/0/query"
+ADMIN_JSON=$(curl -s "${ADMIN_URL}?where=STABR='ME'&outFields=*&f=json&returnGeometry=false")
+
+ADMIN_COUNT=$(echo "$ADMIN_JSON" | jq '.features | length')
+echo "📦 Fetched detailed data for $ADMIN_COUNT public schools." >&2
+
+echo "📡 Fetching census demographics..." >&2
+
+ACS_URL="https://api.census.gov/data/2023/acs/acs5/profile?get=NAME,DP03_0062E,DP03_0119PE,DP03_0128PE,DP05_0037E,DP05_0038E,DP05_0071E,DP02_0068PE,DP05_0018E,DP05_0001E&for=tract:*&in=state:23"
+ACS_JSON=$(curl -s "$ACS_URL")
+
+TRACT_COUNT=$(echo "$ACS_JSON" | jq 'length - 1')
+echo "📦 Fetched demographics for $TRACT_COUNT census tracts." >&2
+
+# Write data to temp files
+SCHOOLS_FILE=$(mktemp)
+ADMIN_FILE=$(mktemp)
+ACS_FILE=$(mktemp)
+GEOCODE_FILE=$(mktemp)
+BATCH_INPUT=$(mktemp)
+BATCH_CSV="${BATCH_INPUT}.csv"
+BATCH_OUTPUT=$(mktemp)
+
+# Combine schools
+jq -n \
   --argjson public "$PUBLIC_JSON" \
   --argjson private "$PRIVATE_JSON" \
   '{features: (
-    ($public.features | map(.attributes.SCHOOL_TYPE = "Public")) +
-    ($private.features | map(.attributes.SCHOOL_TYPE = "Private"))
-  )}')
+    ($public.features | map(.attributes += {SCHOOL_TYPE: "Public"})) +
+    ($private.features | map(.attributes += {SCHOOL_TYPE: "Private"}))
+  )}' > "$SCHOOLS_FILE"
 
-SCHOOL_COUNT=$(echo "$SCHOOLS_JSON" | jq '.features | length')
-echo "📦 Total: $SCHOOL_COUNT schools in Maine." >&2
-echo >&2
+echo "$ADMIN_JSON" > "$ADMIN_FILE"
+echo "$ACS_JSON" > "$ACS_FILE"
 
-if [ "$SCHOOL_COUNT" -lt 1 ]; then
-  echo "❌ No schools found in API responses." >&2
-  exit 1
-fi
+# Create geocoder input
+jq -r '.features[].attributes | [.NAME, .STREET, .CITY, .STATE, .ZIP] | @tsv' "$SCHOOLS_FILE" | \
+  awk 'BEGIN{FS="\t"; i=1} {if($2 && $3 && $4) print i++ "," $2 "," $3 "," $4 "," $5}' > "$BATCH_INPUT"
 
-# Fetch ALL Maine tract-level demographics in ONE API call
-echo "📡 Fetching all Maine census tract demographics..." >&2
-
-ACS_URL="https://api.census.gov/data/2023/acs/acs5/profile?get=NAME,DP03_0062E,DP03_0119PE,DP03_0128PE,DP05_0037E,DP05_0038E,DP05_0071E,DP02_0068PE,DP05_0018E,DP05_0001E&for=tract:*&in=state:23"
-ACS_DATA=$(curl -s "$ACS_URL")
-
-if ! echo "$ACS_DATA" | jq empty 2>/dev/null; then
-  echo "❌ Failed to fetch ACS data" >&2
-  exit 1
-fi
-
-TRACT_COUNT=$(echo "$ACS_DATA" | jq 'length - 1')
-echo "📦 Fetched demographics for $TRACT_COUNT census tracts." >&2
-echo >&2
-
-# Build a lookup map: GEOID -> demographics JSON
-ACS_LOOKUP=$(mktemp /tmp/acs_lookup.XXXXXX)
-
-echo "$ACS_DATA" | jq -r '
-  .[1:] | .[] | 
-  "GEOID_\(.[10])\(.[11])\(.[12])=\(. | @json)"
-' > "$ACS_LOOKUP"
-
-if [ "$DEBUG" -eq 1 ]; then
-  echo "🧾 Sample ACS lookup entries:" >&2
-  head -5 "$ACS_LOOKUP" >&2
-fi
-
-# Temp files for batch geocoder
-BATCH_INPUT=$(mktemp /tmp/census_batch_input.XXXXXX)
-BATCH_CSV="${BATCH_INPUT}.csv"
-BATCH_OUTPUT=$(mktemp /tmp/census_batch_output.XXXXXX)
-SCHOOLS_TSV=$(mktemp /tmp/schools_data.XXXXXX)
-
-# Extract school data to TSV, including school_type
-echo "$SCHOOLS_JSON" | jq -r '.features[].attributes | [.NAME, .STREET, .CITY, .STATE, .ZIP, .SCHOOL_TYPE] | @tsv' > "$SCHOOLS_TSV"
-
-# Build batch geocoder input
-ROW_INDEX=0
-while IFS=$'\t' read -r NAME STREET CITY STATE_ABBR ZIP SCHOOL_TYPE; do
-  if [ -z "$STREET" ] || [ -z "$CITY" ] || [ -z "$STATE_ABBR" ] || [ "$STREET" = "null" ] || [ "$CITY" = "null" ]; then
-    continue
-  fi
-
-  ROW_INDEX=$((ROW_INDEX + 1))
-  echo "$ROW_INDEX,$STREET,$CITY,$STATE_ABBR,$ZIP" >> "$BATCH_INPUT"
-done < "$SCHOOLS_TSV"
-
-echo "📝 Built batch geocoder input with $ROW_INDEX schools" >&2
+ROW_COUNT=$(wc -l < "$BATCH_INPUT" | tr -d ' ')
+echo "📝 Geocoding $ROW_COUNT schools..." >&2
 
 cp "$BATCH_INPUT" "$BATCH_CSV"
-
-# Call Census batch geocoder
-echo "📡 Calling Census batch geocoder for $ROW_INDEX addresses..." >&2
 
 curl -s \
   --form "addressFile=@${BATCH_CSV};type=text/csv" \
@@ -120,84 +70,115 @@ curl -s \
   "https://geocoding.geo.census.gov/geocoder/geographies/addressbatch" \
   --output "$BATCH_OUTPUT"
 
-if head -c 15 "$BATCH_OUTPUT" | grep -qi "<html"; then
-  echo "❌ Batch geocoder returned an HTML error page" >&2
-  exit 1
-fi
+echo "✅ Geocoding complete. Merging all data..." >&2
 
-echo "✅ Geocoding complete. Matching schools to demographics..." >&2
-echo >&2
+# Convert geocoder output to JSON
+awk -F',' 'BEGIN{print "["} 
+  {
+    gsub(/"/, "", $1); gsub(/"/, "", $4); 
+    gsub(/"/, "", $(NF-3)); gsub(/"/, "", $(NF-2)); 
+    gsub(/"/, "", $(NF-1)); gsub(/"/, "", $NF);
+    printf "%s{\"id\":%s,\"match\":\"%s\",\"state\":\"%s\",\"county\":\"%s\",\"tract\":\"%s\",\"block\":\"%s\"}", 
+           (NR>1?",":""), $1, $4, $(NF-3), $(NF-2), $(NF-1), $NF
+  } 
+  END{print "]"}' "$BATCH_OUTPUT" > "$GEOCODE_FILE"
 
-# CSV header - added school_type column
-echo "address,school_type,state,county,tract,block,geoid,income,poverty_total,poverty_below,poverty_rate,unemployment,white,black,hispanic,bachelors,median_age"
+# Merge everything in jq using file inputs
+jq -r --slurpfile schools "$SCHOOLS_FILE" \
+      --slurpfile admin "$ADMIN_FILE" \
+      --slurpfile acs "$ACS_FILE" \
+      --slurpfile geocode "$GEOCODE_FILE" -n '
+# Build lookup maps
+($admin[0].features | map({key: .attributes.NCESSCH, value: .attributes}) | from_entries) as $adminMap |
+($acs[0][1:] | map({key: (.[10] + .[11] + .[12]), value: .}) | from_entries) as $acsMap |
+($geocode[0] | map({key: (.id | tostring), value: .}) | from_entries) as $geoMap |
 
-MATCHED=0
-UNMATCHED=0
+# Output CSV header
+"address,school_type,ncessch,status,level,grade_low,grade_high,enrollment,locale,county_name,fte,student_teacher_ratio,free_lunch,reduced_lunch,direct_cert,total_frl,virtual,charter,school_type_text,pk,kg,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,am,asian,black,hispanic,pacific,two_or_more,white,state,county,tract,block,geoid,income,poverty_total,poverty_below,poverty_rate,unemployment,white_census,black_census,hispanic_census,bachelors,median_age",
 
-exec 3< "$BATCH_OUTPUT"
-while IFS= read -r LINE <&3 || [ -n "$LINE" ]; do
-  if [ -z "$LINE" ]; then
-    continue
-  fi
+# Process each school
+($schools[0].features | to_entries[] | 
+  . as $entry |
+  .value.attributes as $sch |
+  (($entry.key + 1) | tostring) as $idx |
+  $geoMap[$idx] as $geo |
+  
+  # Get admin data if public school
+  (if $sch.SCHOOL_TYPE == "Public" then $adminMap[$sch.NCESSCH] else null end) as $adm |
+  
+  # Get ACS data
+  (if $geo and $geo.state and $geo.county and $geo.tract 
+   then $acsMap[$geo.state + $geo.county + $geo.tract] 
+   else null end) as $dem |
+  
+  # Build address
+  (($sch.NAME // "") + " - " + ($sch.STREET // "") + ", " + ($sch.CITY // "") + ", " + ($sch.STATE // "") + " " + ($sch.ZIP // "")) as $addr |
+  
+  # Calculate poverty
+  (if $dem and $dem[2] and $dem[9] and ($dem[9] | tonumber) > 0 
+   then (($dem[2] | tonumber) * ($dem[9] | tonumber) / 100 | floor)
+   else "" end) as $pov_below |
+  
+  # Output CSV row
+  [
+    $addr,
+    $sch.SCHOOL_TYPE // "",
+    $sch.NCESSCH // ($sch.PPIN // ""),
+    $adm.STATUS // "",
+    $adm.SCHOOL_LEVEL // "",
+    $adm.GSLO // "",
+    $adm.GSHI // "",
+    $adm.TOTAL // "",
+    $sch.LOCALE // "",
+    $sch.NMCNTY // "",
+    $adm.FTE // "",
+    $adm.STUTERATIO // "",
+    $adm.FRELCH // "",
+    $adm.REDLCH // "",
+    $adm.DIRECTCERT // "",
+    $adm.TOTFRL // "",
+    $adm.VIRTUAL // "",
+    $adm.CHARTER_TEXT // "",
+    $adm.SCHOOL_TYPE_TEXT // "",
+    $adm.PK // "",
+    $adm.KG // "",
+    $adm.G01 // "",
+    $adm.G02 // "",
+    $adm.G03 // "",
+    $adm.G04 // "",
+    $adm.G05 // "",
+    $adm.G06 // "",
+    $adm.G07 // "",
+    $adm.G08 // "",
+    $adm.G09 // "",
+    $adm.G10 // "",
+    $adm.G11 // "",
+    $adm.G12 // "",
+    $adm.AM // "",
+    $adm.AS // "",
+    $adm.BL // "",
+    $adm.HI // "",
+    $adm.HP // "",
+    $adm.TR // "",
+    $adm.WH // "",
+    $geo.state // "",
+    $geo.county // "",
+    $geo.tract // "",
+    $geo.block // "",
+    (if $geo.state and $geo.county and $geo.tract then ($geo.state + $geo.county + $geo.tract) else "" end),
+    $dem[1] // "",
+    $dem[9] // "",
+    $pov_below,
+    $dem[2] // "",
+    $dem[3] // "",
+    $dem[4] // "",
+    $dem[5] // "",
+    $dem[6] // "",
+    $dem[7] // "",
+    $dem[8] // ""
+  ] | @csv
+)
+'
 
-  REC_ID=$(echo "$LINE" | awk -F',' '{print $1}' | tr -d '"')
-  MATCH_TYPE=$(echo "$LINE" | awk -F',' '{print $4}' | tr -d '"')
-  STATE=$(echo "$LINE" | awk -F',' '{print $(NF-3)}' | tr -d '"')
-  COUNTY=$(echo "$LINE" | awk -F',' '{print $(NF-2)}' | tr -d '"')
-  TRACT=$(echo "$LINE" | awk -F',' '{print $(NF-1)}' | tr -d '"')
-  BLOCK=$(echo "$LINE" | awk -F',' '{print $NF}' | tr -d '"')
-
-  # Get school info including school_type
-  SCHOOL_LINE=$(sed -n "${REC_ID}p" "$SCHOOLS_TSV")
-  IFS=$'\t' read -r NAME STREET CITY STATE_IN ZIP SCHOOL_TYPE <<< "$SCHOOL_LINE"
-  ORIG_ADDR="$NAME - $STREET, $CITY, $STATE_IN $ZIP"
-
-  # Handle no match
-  if [ "$MATCH_TYPE" = "No_Match" ] || [ -z "$STATE" ] || [ -z "$COUNTY" ] || [ -z "$TRACT" ]; then
-    echo "\"$ORIG_ADDR\",$SCHOOL_TYPE,$STATE,$COUNTY,$TRACT,$BLOCK,,,,,,,,,,,,"
-    UNMATCHED=$((UNMATCHED + 1))
-    continue
-  fi
-
-  GEOID="${STATE}${COUNTY}${TRACT}"
-
-  # Look up demographics from pre-fetched data
-  LOOKUP_KEY="GEOID_${GEOID}="
-  DEMO_LINE=$(grep "^${LOOKUP_KEY}" "$ACS_LOOKUP" | head -1 | sed "s/^${LOOKUP_KEY}//")
-
-  if [ -z "$DEMO_LINE" ]; then
-    if [ "$DEBUG" -eq 1 ]; then
-      echo "  ⚠️  No demographics found for GEOID: $GEOID" >&2
-    fi
-    echo "\"$ORIG_ADDR\",$SCHOOL_TYPE,$STATE,$COUNTY,$TRACT,$BLOCK,$GEOID,,,,,,,,,,"
-    UNMATCHED=$((UNMATCHED + 1))
-    continue
-  fi
-
-  # Parse demographics JSON
-  INCOME=$(echo "$DEMO_LINE" | jq -r '.[1]')
-  POV_RATE=$(echo "$DEMO_LINE" | jq -r '.[2]')
-  UNEMPLOYMENT=$(echo "$DEMO_LINE" | jq -r '.[3]')
-  RACE_WHITE=$(echo "$DEMO_LINE" | jq -r '.[4]')
-  RACE_BLACK=$(echo "$DEMO_LINE" | jq -r '.[5]')
-  HISPANIC=$(echo "$DEMO_LINE" | jq -r '.[6]')
-  EDUC_BACHELORS=$(echo "$DEMO_LINE" | jq -r '.[7]')
-  MEDIAN_AGE=$(echo "$DEMO_LINE" | jq -r '.[8]')
-  POP_TOTAL=$(echo "$DEMO_LINE" | jq -r '.[9]')
-
-  # Calculate poverty counts
-  if [ -z "$POP_TOTAL" ] || [ "$POP_TOTAL" = "null" ] || [ "$POP_TOTAL" = "0" ] || [ -z "$POV_RATE" ] || [ "$POV_RATE" = "null" ]; then
-    POVERTY_TOTAL="$POP_TOTAL"
-    POVERTY_BELOW=""
-  else
-    POVERTY_TOTAL="$POP_TOTAL"
-    POVERTY_BELOW=$(echo "scale=0; ($POV_RATE * $POP_TOTAL) / 100" | bc)
-  fi
-
-  echo "\"$ORIG_ADDR\",$SCHOOL_TYPE,$STATE,$COUNTY,$TRACT,$BLOCK,$GEOID,$INCOME,$POVERTY_TOTAL,$POVERTY_BELOW,$POV_RATE,$UNEMPLOYMENT,$RACE_WHITE,$RACE_BLACK,$HISPANIC,$EDUC_BACHELORS,$MEDIAN_AGE"
-  MATCHED=$((MATCHED + 1))
-
-done
-
-echo "🎉 Done! Matched $MATCHED schools ($PUBLIC_COUNT public + $PRIVATE_COUNT private), $UNMATCHED unmatched." >&2
-echo "🗑  Temp files can be deleted: $BATCH_INPUT, $BATCH_CSV, $BATCH_OUTPUT, $SCHOOLS_TSV, $ACS_LOOKUP" >&2
+echo "🎉 Done!" >&2
+rm -f "$SCHOOLS_FILE" "$ADMIN_FILE" "$ACS_FILE" "$GEOCODE_FILE" "$BATCH_INPUT" "$BATCH_CSV" "$BATCH_OUTPUT"
