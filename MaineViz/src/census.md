@@ -5,13 +5,15 @@ title: School Demographics Viewer
 This page displays demographic and school information for Maine schools.
 ```js
 import * as Inputs from "npm:@observablehq/inputs";
+import * as Plot from "npm:@observablehq/plot";
 
 const demographics = await FileAttachment("demographics.csv").csv({typed: true});
+const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
+
 const rows = demographics.filter(d => d.address && d.address.trim().length > 0);
 const addresses = [...new Set(rows.map(d => d.address))].sort();
 ```
 ```js
-// Show loading status
 if (rows.length === 0) {
   display(html`<div class="demographics-card">
     <p>Loading school demographics data...</p>
@@ -25,35 +27,19 @@ const selectedAddress = view(Inputs.select(addresses, {label: "Select a school"}
 const data = rows.find(d => d.address === selectedAddress);
 ```
 ```js
-// Helper function to format status
+// Get child population time series for this school's tract
+const tractData = data?.geoid ? childPop.filter(d => d.geoid === data.geoid) : [];
+
+// Calculate 10-year trend
+const trend = tractData.length > 0 ? 
+  ((tractData[tractData.length - 1].pop_under_5 - tractData[0].pop_under_5) / tractData[0].pop_under_5 * 100) : 
+  null;
+```
+```js
+// Helper functions
 function formatStatus(status) {
-  const statuses = {
-    "1": "Currently operational",
-    "2": "Closed",
-    "3": "Future",
-    "4": "Inactive"
-  };
-  return statuses[status] || status;
-}
-
-// Helper function to format level
-function formatLevel(level) {
-  const levels = {
-    "1": "Primary",
-    "2": "Middle",
-    "3": "High",
-    "4": "Other"
-  };
-  return levels[level] || level;
-}
-
-// Helper function to format charter
-function formatCharter(charter) {
-  const values = {
-    "1": "Yes",
-    "2": "No"
-  };
-  return values[charter] || "N/A";
+  const statuses = {"1": "Currently operational", "2": "Closed", "3": "Future", "4": "Inactive"};
+  return statuses[status] || status || "N/A";
 }
 ```
 ```js
@@ -65,11 +51,13 @@ html`<div class="demographics-card">
     <table>
       <tr><th>School Type</th><td>${data?.school_type || "N/A"}</td></tr>
       <tr><th>NCES School ID</th><td>${data?.ncessch || "N/A"}</td></tr>
-      <tr><th>Status</th><td>${data?.status ? formatStatus(data.status) : "N/A"}</td></tr>
+      <tr><th>Status</th><td>${formatStatus(data?.status)}</td></tr>
+      <tr><th>Type</th><td>${data?.school_type_text || "N/A"}</td></tr>
+      <tr><th>Level</th><td>${data?.level || "N/A"}</td></tr>
       <tr><th>Students</th><td>${data?.enrollment?.toLocaleString() || "N/A"}</td></tr>
       <tr><th>Grades</th><td>${data?.grade_low || "?"} - ${data?.grade_high || "?"}</td></tr>
-      <tr><th>Level</th><td>${data?.level ? formatLevel(data.level) : "N/A"}</td></tr>
-      <tr><th>Charter School</th><td>${data?.charter ? formatCharter(data.charter) : "N/A"}</td></tr>
+      <tr><th>Virtual</th><td>${data?.virtual || "N/A"}</td></tr>
+      <tr><th>Charter School</th><td>${data?.charter || "N/A"}</td></tr>
       <tr><th>Magnet School</th><td>${data?.magnet || "N/A"}</td></tr>
     </table>
   </div>
@@ -80,29 +68,81 @@ html`<div class="demographics-card">
       <tr><th>County</th><td>${data?.county_name || "N/A"}</td></tr>
       <tr><th>Locale</th><td>${data?.locale || "N/A"}</td></tr>
       <tr><th>Classroom Teachers (FTE)</th><td>${data?.fte || "N/A"}</td></tr>
-      ${data?.enrollment && data?.fte ? html`<tr><th>Student/Teacher Ratio</th><td>${(data.enrollment / data.fte).toFixed(2)}</td></tr>` : ''}
+      <tr><th>Student/Teacher Ratio</th><td>${data?.student_teacher_ratio ? Number(data.student_teacher_ratio).toFixed(2) : "N/A"}</td></tr>
     </table>
   </div>
 
-  ${data?.school_type === "Public" ? html`
+  ${data?.school_type === "Public" && (data?.pk || data?.kg || data?.g01 || data?.g02 || data?.g03 || data?.g04 || data?.g05 || data?.g06 || data?.g07 || data?.g08 || data?.g09 || data?.g10 || data?.g11 || data?.g12) ? html`
+  <div class="section">
+    <h3>Enrollment by Grade</h3>
+    <table>
+      ${data?.pk && data.pk !== "null" ? html`<tr><th>Pre-K</th><td>${data.pk}</td></tr>` : ''}
+      ${data?.kg && data.kg !== "null" ? html`<tr><th>Kindergarten</th><td>${data.kg}</td></tr>` : ''}
+      ${data?.g01 && data.g01 !== "null" ? html`<tr><th>Grade 1</th><td>${data.g01}</td></tr>` : ''}
+      ${data?.g02 && data.g02 !== "null" ? html`<tr><th>Grade 2</th><td>${data.g02}</td></tr>` : ''}
+      ${data?.g03 && data.g03 !== "null" ? html`<tr><th>Grade 3</th><td>${data.g03}</td></tr>` : ''}
+      ${data?.g04 && data.g04 !== "null" ? html`<tr><th>Grade 4</th><td>${data.g04}</td></tr>` : ''}
+      ${data?.g05 && data.g05 !== "null" ? html`<tr><th>Grade 5</th><td>${data.g05}</td></tr>` : ''}
+      ${data?.g06 && data.g06 !== "null" ? html`<tr><th>Grade 6</th><td>${data.g06}</td></tr>` : ''}
+      ${data?.g07 && data.g07 !== "null" ? html`<tr><th>Grade 7</th><td>${data.g07}</td></tr>` : ''}
+      ${data?.g08 && data.g08 !== "null" ? html`<tr><th>Grade 8</th><td>${data.g08}</td></tr>` : ''}
+      ${data?.g09 && data.g09 !== "null" ? html`<tr><th>Grade 9</th><td>${data.g09}</td></tr>` : ''}
+      ${data?.g10 && data.g10 !== "null" ? html`<tr><th>Grade 10</th><td>${data.g10}</td></tr>` : ''}
+      ${data?.g11 && data.g11 !== "null" ? html`<tr><th>Grade 11</th><td>${data.g11}</td></tr>` : ''}
+      ${data?.g12 && data.g12 !== "null" ? html`<tr><th>Grade 12</th><td>${data.g12}</td></tr>` : ''}
+    </table>
+  </div>
+  ` : ''}
+
+  ${data?.school_type === "Public" && (data?.am || data?.asian || data?.hispanic || data?.black || data?.white || data?.pacific || data?.two_or_more) ? html`
   <div class="section">
     <h3>Enrollment by Race/Ethnicity</h3>
     <table>
-      <tr><th>American Indian/Alaska Native</th><td>${data?.am?.toLocaleString() || "N/A"}</td></tr>
-      <tr><th>Asian</th><td>${data?.asian?.toLocaleString() || "N/A"}</td></tr>
-      <tr><th>Hispanic/Latino</th><td>${data?.hisp?.toLocaleString() || "N/A"}</td></tr>
-      <tr><th>Black</th><td>${data?.black?.toLocaleString() || "N/A"}</td></tr>
-      <tr><th>White</th><td>${data?.white?.toLocaleString() || "N/A"}</td></tr>
-      <tr><th>Pacific Islander</th><td>${data?.pacific?.toLocaleString() || "N/A"}</td></tr>
-      <tr><th>Two or More Races</th><td>${data?.tr?.toLocaleString() || "N/A"}</td></tr>
+      ${data?.am && data.am !== "null" ? html`<tr><th>American Indian/Alaska Native</th><td>${Number(data.am).toLocaleString()}</td></tr>` : ''}
+      ${data?.asian && data.asian !== "null" ? html`<tr><th>Asian</th><td>${Number(data.asian).toLocaleString()}</td></tr>` : ''}
+      ${data?.hispanic && data.hispanic !== "null" ? html`<tr><th>Hispanic/Latino</th><td>${Number(data.hispanic).toLocaleString()}</td></tr>` : ''}
+      ${data?.black && data.black !== "null" ? html`<tr><th>Black</th><td>${Number(data.black).toLocaleString()}</td></tr>` : ''}
+      ${data?.white && data.white !== "null" ? html`<tr><th>White</th><td>${Number(data.white).toLocaleString()}</td></tr>` : ''}
+      ${data?.pacific && data.pacific !== "null" ? html`<tr><th>Pacific Islander</th><td>${Number(data.pacific).toLocaleString()}</td></tr>` : ''}
+      ${data?.two_or_more && data.two_or_more !== "null" ? html`<tr><th>Two or More Races</th><td>${Number(data.two_or_more).toLocaleString()}</td></tr>` : ''}
     </table>
   </div>
+  ` : ''}
 
+  ${data?.school_type === "Public" ? html`
   <div class="section">
     <h3>Lunch Program</h3>
     <table>
-      <tr><th>Total Enrollment</th><td>${data?.member?.toLocaleString() || "N/A"}</td></tr>
+      <tr><th>Free lunch eligible</th><td>${data?.free_lunch?.toLocaleString() || "N/A"}</td></tr>
+      <tr><th>Reduced-price eligible</th><td>${data?.reduced_lunch?.toLocaleString() || "N/A"}</td></tr>
+      <tr><th>Direct certification</th><td>${data?.direct_cert?.toLocaleString() || "N/A"}</td></tr>
+      <tr><th>Total Free/Reduced lunch</th><td>${data?.total_frl?.toLocaleString() || "N/A"}</td></tr>
     </table>
+  </div>
+  ` : ''}
+
+  ${tractData.length > 0 ? html`
+  <div class="section">
+    <h3>Enrollment Pressure Indicator: Children Under 5 (Census Tract)</h3>
+    <p class="subtitle">
+      <strong>10-year trend:</strong> ${trend !== null ? (trend > 0 ? `+${trend.toFixed(1)}%` : `${trend.toFixed(1)}%`) : "N/A"}
+      ${trend !== null && trend < -10 ? html`<span style="color: #d9534f; font-weight: bold;"> ⚠️ Significant decline</span>` : ''}
+      ${trend !== null && trend > 10 ? html`<span style="color: #5cb85c; font-weight: bold;"> ↑ Growth</span>` : ''}
+    </p>
+    <div style="margin-top: 1rem;">
+      ${Plot.plot({
+        width: 700,
+        height: 300,
+        marginLeft: 60,
+        x: {label: "Year"},
+        y: {label: "Population Under 5", grid: true},
+        marks: [
+          Plot.lineY(tractData, {x: "year", y: "pop_under_5", stroke: "#007bff", strokeWidth: 2}),
+          Plot.dot(tractData, {x: "year", y: "pop_under_5", fill: "#007bff", r: 4}),
+          Plot.ruleY([0])
+        ]
+      })}
+    </div>
   </div>
   ` : ''}
 
@@ -129,7 +169,7 @@ html`<div class="demographics-card">
 
 <style>
 .demographics-card {
-  max-width: 800px;
+  max-width: 900px;
   margin: 2rem auto;
   padding: 2rem;
   background: white;
@@ -173,7 +213,7 @@ html`<div class="demographics-card">
   padding: 0.5rem;
   color: #444;
   font-weight: 600;
-  width: 50%;
+  width: 60%;
 }
 
 .demographics-card td {
