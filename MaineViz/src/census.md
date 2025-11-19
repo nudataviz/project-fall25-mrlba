@@ -9,6 +9,7 @@ import * as Plot from "npm:@observablehq/plot";
 
 const demographics = await FileAttachment("demographics.csv").csv({typed: true});
 const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
+const enrollmentHistory = await FileAttachment("school_enrollment_timeseries.csv").csv({typed: true});
 
 const rows = demographics.filter(d => d.address && d.address.trim().length > 0);
 const addresses = [...new Set(rows.map(d => d.address))].sort();
@@ -33,6 +34,16 @@ const tractData = data?.geoid ? childPop.filter(d => d.geoid === data.geoid) : [
 // Calculate 10-year trend
 const trend = tractData.length > 0 ? 
   ((tractData[tractData.length - 1].pop_under_5 - tractData[0].pop_under_5) / tractData[0].pop_under_5 * 100) : 
+  null;
+
+  // After getting tractData, also get enrollment history
+const enrollmentData = data?.ncessch ? 
+  enrollmentHistory.filter(d => d.ncessch === data.ncessch).sort((a, b) => a.year - b.year) : 
+  [];
+
+// Calculate enrollment trend
+const enrollTrend = enrollmentData.length > 1 ? 
+  ((enrollmentData[enrollmentData.length - 1].enrollment - enrollmentData[0].enrollment) / enrollmentData[0].enrollment * 100) : 
   null;
 ```
 ```js
@@ -146,6 +157,47 @@ html`<div class="demographics-card">
   </div>
   ` : ''}
 
+  ${enrollmentData.length > 0 && tractData.length > 0 ? html`
+  <div class="section">
+    <h3>Enrollment vs. Demographic Trends</h3>
+    <p class="subtitle">
+      <strong>Enrollment trend (${enrollmentData[0]?.year}-${enrollmentData[enrollmentData.length-1]?.year}):</strong> 
+      ${enrollTrend !== null ? (enrollTrend > 0 ? `+${enrollTrend.toFixed(1)}%` : `${enrollTrend.toFixed(1)}%`) : "N/A"}
+      ${trend !== null && enrollTrend !== null && Math.abs(enrollTrend - trend) > 15 ? html`<span style="color: #f0ad4e; font-weight: bold;"> ⚠️ Diverging from demographics</span>` : ''}
+    </p>
+    <div style="margin-top: 1rem;">
+      ${Plot.plot({
+        width: 700,
+        height: 350,
+        marginLeft: 60,
+        x: {label: "Year"},
+        y: {label: "Normalized Index (2014 = 100)", grid: true},
+        color: {legend: true},
+        marks: [
+          // Normalize both series to index (first year = 100)
+          Plot.lineY(
+            enrollmentData.map(d => ({
+              year: d.year,
+              value: (d.enrollment / enrollmentData[0].enrollment) * 100,
+              series: "School Enrollment"
+            })),
+            {x: "year", y: "value", stroke: "series", strokeWidth: 2.5}
+          ),
+          Plot.lineY(
+            tractData.map(d => ({
+              year: d.year,
+              value: (d.pop_under_5 / tractData[0].pop_under_5) * 100,
+              series: "Children Under 5 (Tract)"
+            })),
+            {x: "year", y: "value", stroke: "series", strokeWidth: 2.5}
+          ),
+          Plot.ruleY([100], {stroke: "#999", strokeDasharray: "4 2"})
+        ]
+      })}
+    </div>
+  </div>
+` : ''}
+
   <div class="section">
     <h3>Census Tract Demographics</h3>
     <p class="subtitle">
@@ -226,3 +278,8 @@ html`<div class="demographics-card">
   background: #f8f9fa;
 }
 </style>
+
+
+# Can we add trend lines to the time series graphs? Linear regression? Whatever it's called. Projections of future enrollment and children under 5 populations would be very interesting to suggest a year where the school is in danger. We need total capacity of the school, and some kind of threshold beyond which the school cannot sustain itself with the existing enrollment. 
+
+Another very intersting time series animation would be closures over the past ten years. We need to show which schools have closed, and if we can animate that, it might illustrate where the closures are clustering as well. 

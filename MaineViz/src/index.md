@@ -139,7 +139,8 @@ This visualization combines school location data, enrollment trends, building ag
 
 
 ```js
-// load here to get the download started, as it takes 10-12 seconds
+// load here to get the download started, as it takes 10+ seconds
 const demographics = await FileAttachment("demographics.csv").csv({typed: true});
 const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
+const enrollmentHistory = await FileAttachment("school_enrollment_timeseries.csv").csv({typed: true});
 ```
