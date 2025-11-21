@@ -92,6 +92,14 @@ Line chart showing:
 - Used for: Cross-referencing school locations and verifying data accuracy
 
 **Maine Department of Education**
+**Summary of Maine School Building Inventory**
+- URL: https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Governors%20Commission%20-%20School%20Facility%20Inventory%20Summary%20Report%20-%201.30.2025.pdf
+- Includes:
+- Used for:
+**Maine Department of Education Fiscal Year 2024-2025 State Subsidy Allocation**
+- URL: 
+- 
+- Used for: 
 
 **Maine DOE Data Warehouse**
 - URL: https://www.maine.gov/doe/data-reporting/warehouse
@@ -114,6 +122,10 @@ Line chart showing:
 ---
 
 ### Secondary Sources: Economic & Policy Context
+**Essential Programs Services Formula**
+- URL: https://themainemonitor.org/essential-programs-services-formula/
+- Key data:
+- Used for: 
 
 **Governor's Commission on School Construction Interim Summary** (April 15, 2025)
 - URL: https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Governors%20Commission%20-%20School%20Construction%20Interim%20Summary%20-%204.18.2025.pdf
@@ -145,6 +157,9 @@ Line chart showing:
 - Provides: Funding formula inequities, rural vs. urban disparities
 - Used for: Understanding structural barriers facing rural communities
 
+** Portland Press Herald: 5 Takeaways from our REporting on Maine's School Construction Backlog
+- URL: https://www.pressherald.com/2025/10/02/5-takeaways-from-our-reporting-on-maines-school-construction-backlog/
+- Used for:
 ---
 
 ### Supplementary Research: Individual School Closures
