@@ -37,7 +37,7 @@ Through analysis of enrollment trends, building conditions, economic indicators,
 
 <div class="center-text">
 
-**About the Maine Redevelopment Land Bank Authority**
+# About the Maine Redevelopment Land Bank Authority
 
 </div>
 
