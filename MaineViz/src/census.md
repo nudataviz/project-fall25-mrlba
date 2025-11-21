@@ -1,8 +1,8 @@
 ---
-title: School Demographics Viewer
+title: School Risk Assessment POC with Demographics, Enrollment, and EPA data
 ---
-
-This page displays demographic and school information for Maine schools.
+# Risk Assessment POC 
+This page is a POC that displays demographic and school information for Maine schools. The intent is to merge this with the interactive map view so that when a school is selected, these data are presented (albeit in a much more compact and consumable fashion).
 ```js
 import * as Inputs from "npm:@observablehq/inputs";
 import * as Plot from "npm:@observablehq/plot";
@@ -10,11 +10,42 @@ import * as Plot from "npm:@observablehq/plot";
 const demographics = await FileAttachment("demographics.csv").csv({typed: true});
 const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
 const enrollmentHistory = await FileAttachment("school_enrollment_timeseries.csv").csv({typed: true});
+const epaSites = await FileAttachment("epa_sites.csv").csv({typed: true});
+
+// Haversine distance function (returns distance in miles)
+function distance(lat1, lon1, lat2, lon2) {
+  const R = 3959; // Earth's radius in miles
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
 
 const rows = demographics.filter(d => d.address && d.address.trim().length > 0);
-const addresses = [...new Set(rows.map(d => d.address))].sort();
-```
-```js
+
+const addresses = rows.map(school => {
+  const lat = Number(school.lat);
+  const lon = Number(school.lon);
+  
+  const nearby = lat && lon && !isNaN(lat) && !isNaN(lon) ? 
+    epaSites.some(site => {
+      const siteLat = Number(site.lat);
+      const siteLon = Number(site.lon);
+      return distance(lat, lon, siteLat, siteLon) < 2;
+    }) :
+    false;
+  
+  return school.address + (nearby ? " ⚠️" : "");
+}).sort();
+
+function formatStatus(status) {
+  const statuses = {"1": "Currently operational", "2": "Closed", "3": "Future", "4": "Inactive"};
+  return statuses[status] || status || "N/A";
+}
+
 if (rows.length === 0) {
   display(html`<div class="demographics-card">
     <p>Loading school demographics data...</p>
@@ -22,10 +53,14 @@ if (rows.length === 0) {
 }
 ```
 ```js
-const selectedAddress = view(Inputs.select(addresses, {label: "Select a school"}));
+const selectedAddress = view(Inputs.select(addresses, {
+  label: "Select a school"
+}));
 ```
 ```js
-const data = rows.find(d => d.address === selectedAddress);
+// Clean the address (remove the warning icon if present)
+const cleanAddress = selectedAddress.replace(" ⚠️", "");
+const data = rows.find(d => d.address === cleanAddress);
 ```
 ```js
 // Get child population time series for this school's tract
@@ -45,13 +80,17 @@ const enrollmentData = data?.ncessch ?
 const enrollTrend = enrollmentData.length > 1 ? 
   ((enrollmentData[enrollmentData.length - 1].enrollment - enrollmentData[0].enrollment) / enrollmentData[0].enrollment * 100) : 
   null;
-```
-```js
-// Helper functions
-function formatStatus(status) {
-  const statuses = {"1": "Currently operational", "2": "Closed", "3": "Future", "4": "Inactive"};
-  return statuses[status] || status || "N/A";
-}
+
+// Find nearby EPA sites (within 2 miles)
+const nearbySites = data?.lat && data?.lon ? 
+  epaSites
+    .map(site => ({
+      ...site,
+      distance: distance(data.lat, data.lon, site.lat, site.lon)
+    }))
+    .filter(site => site.distance < 2)
+    .sort((a, b) => a.distance - b.distance) :
+  [];
 ```
 ```js
 html`<div class="demographics-card">
@@ -198,6 +237,33 @@ html`<div class="demographics-card">
   </div>
 ` : ''}
 
+${html`
+  <div class="section">
+    <h3>Environmental Site Status</h3>
+    ${nearbySites.length > 0 ? html`
+      <p class="subtitle" style="color: #d9534f; font-weight: bold;">
+        ⚠️ ${nearbySites.length} EPA contaminated site(s) within 2 miles
+      </p>
+      <table>
+        ${nearbySites.slice(0, 5).map(site => html`
+          <tr>
+            <th>${site.site_name}</th>
+            <td>
+              ${site.type}<br>
+              <span style="font-size: 0.85em; color: ${site.status === 'Resolved' ? '#5cb85c' : '#d9534f'};">
+                ${site.status}
+              </span><br>
+              <span style="font-size: 0.85em;">${site.distance.toFixed(2)} mi</span>
+            </td>
+          </tr>
+        `)}
+      </table>
+    ` : html`
+      <p style="color: #5cb85c;">✓ No known EPA contaminated sites within 2 miles</p>
+    `}
+  </div>
+`}
+
   <div class="section">
     <h3>Census Tract Demographics</h3>
     <p class="subtitle">
@@ -280,6 +346,40 @@ html`<div class="demographics-card">
 </style>
 
 
-# Can we add trend lines to the time series graphs? Linear regression? Whatever it's called. Projections of future enrollment and children under 5 populations would be very interesting to suggest a year where the school is in danger. We need total capacity of the school, and some kind of threshold beyond which the school cannot sustain itself with the existing enrollment. 
+```js
+// Can we add trend lines to the time series graphs? Linear regression? Whatever it's called. Projections of future enrollment and children under 5 populations would be very interesting to suggest a year where the school is in danger. We need total capacity of the school, and some kind of threshold beyond which the school cannot sustain itself with the existing enrollment. 
 
-Another very intersting time series animation would be closures over the past ten years. We need to show which schools have closed, and if we can animate that, it might illustrate where the closures are clustering as well. 
+// Another very intersting time series animation would be closures over the past ten years. We need to show which schools have closed, and if we can animate that, it might illustrate where the closures are clustering as well. 
+
+// From page 8 - https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Governors%20Commission%20-%20School%20Facility%20Inventory%20Summary%20Report%20-%201.30.2025.pdf
+// (for risk assessment by county)
+// Table 7. Underenrolled Schools by County (excluding CTEs)
+// Total #
+// Schools
+// CTE
+// Schools
+// Schools
+// >300 Sq Ft
+// per Student
+// (Non-CTE)
+// % of Schools
+// >300 Sq Ft
+// per Student
+// Knox 21 1 8 40%
+// Aroostook 42 5 17 38%
+// Washington 35 2 11 33%
+// Hancock 35 1 11 32%
+// Waldo 26 1 6 24%
+// Somerset 31 1 7 23%
+// Franklin 17 1 3 19%
+// Lincoln 18 0 3 17%
+// Oxford 31 2 5 14%
+// Piscataquis 8 0 1 13%
+// Kennebec 52 2 6 12%
+// York 61 2 7 12%
+// Sagadahoc 18 1 2 12%
+// Penobscot 69 3 7 11%
+// Cumberland 94 4 9 9%
+// Androscoggin 36 1 1 3%
+// Total 594 27 104 17%
+```

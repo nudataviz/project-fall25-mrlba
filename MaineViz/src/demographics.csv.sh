@@ -94,7 +94,7 @@ jq -r --slurpfile schools "$SCHOOLS_FILE" \
 ($geocode[0] | map({key: (.id | tostring), value: .}) | from_entries) as $geoMap |
 
 # Output CSV header
-"address,school_type,ncessch,status,level,grade_low,grade_high,enrollment,locale,county_name,fte,student_teacher_ratio,free_lunch,reduced_lunch,direct_cert,total_frl,virtual,charter,school_type_text,pk,kg,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,am,asian,black,hispanic,pacific,two_or_more,white,state,county,tract,block,geoid,income,poverty_total,poverty_below,poverty_rate,unemployment,white_census,black_census,hispanic_census,bachelors,median_age",
+"address,lat,lon,school_type,ncessch,status,level,grade_low,grade_high,enrollment,locale,county_name,fte,student_teacher_ratio,free_lunch,reduced_lunch,direct_cert,total_frl,virtual,charter,school_type_text,pk,kg,g01,g02,g03,g04,g05,g06,g07,g08,g09,g10,g11,g12,am,asian,black,hispanic,pacific,two_or_more,white,state,county,tract,block,geoid,income,poverty_total,poverty_below,poverty_rate,unemployment,white_census,black_census,hispanic_census,bachelors,median_age",
 
 # Process each school
 ($schools[0].features | to_entries[] | 
@@ -122,6 +122,8 @@ jq -r --slurpfile schools "$SCHOOLS_FILE" \
   # Output CSV row
   [
     $addr,
+    $sch.LAT // "",
+    $sch.LON // "",    
     $sch.SCHOOL_TYPE // "",
     $sch.NCESSCH // ($sch.PPIN // ""),
     $adm.STATUS // "",
