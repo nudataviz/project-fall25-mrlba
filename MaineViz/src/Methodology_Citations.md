@@ -24,47 +24,34 @@ By mapping these factors, we identify common characteristics among closed school
 
 ### Tools & Technologies
 
-- **DuckDB**: Data processing, cleaning, and analysis
+- **DuckDB**: Data processing, cleaning, and analysis  (used in the beginning to see large files)
 - **Observable Framework**: Interactive web-based visualization platform
 - **GeoJSON**: Geographic data format for mapping school locations
 - **JavaScript/D3.js**: Custom visualizations and interactivity
+
+---
 
 ### Key Visualizations
 
 **1. Maine School Closure Map**
 
 Interactive map displaying:
-- Open schools (blue markers)
-- Closed schools (red/gray markers)
-- Click-to-view details: school name, town, enrollment, construction year
-- Toggle filters: building age, enrollment size, rural/urban designation
+-
+-
+-
+-
 
-**2. Building Age Distribution**
 
-Histogram showing:
-- Number of schools by construction decade
-- Visual distinction between open and closed schools
-- Highlights the 1950s-1970s construction concentration
-
-**3. Closure Timeline**
-
-Chart displaying:
+**2. The How**
+Visuals:
 - Number of school closures by year
 - Trend analysis showing acceleration in recent years
 
-**4. Construction Cost Trends** *(if time permits)*
-
-Line chart showing:
-- Per-square-foot construction costs from 2015-2024
-- Context for why renovation has become economically infeasible
-
 ---
 
-## Data Sources
+# Data Sources
 
-### Primary Data Sources
-
-**National Center for Education Statistics (NCES)**
+## National Center for Education Statistics (NCES)
 
 **NCES Education Demographic and Geographic Estimates (EDGE) - School Locations**
 - URL: https://nces.ed.gov/programs/edge/Geographic/SchoolLocations
@@ -91,7 +78,7 @@ Line chart showing:
 - URL: https://nces.ed.gov/ccd/schoolmap/
 - Used for: Cross-referencing school locations and verifying data accuracy
 
-**Maine Department of Education**
+## Maine Department of Education**
 **Summary of Maine School Building Inventory**
 - URL: https://www.maine.gov/doe/sites/maine.gov.doe/files/inline-files/Governors%20Commission%20-%20School%20Facility%20Inventory%20Summary%20Report%20-%201.30.2025.pdf
 - Includes:
@@ -112,20 +99,14 @@ Line chart showing:
 - Provides: Comprehensive list of closed schools with closure dates
 - Note: Critical primary source for identifying closed schools
 
-**Geographic Reference Data**
+## Geographic Reference Data
 
 **Maine Town and Townships Boundary Polygons**
 - URL: https://maine.hub.arcgis.com/datasets/maine::maine-town-and-townships-boundary-polygons-feature-1/explore
 - Format: GeoJSON/Shapefile
 - Used for: Municipal boundary overlays and rural/urban classification
 
-**Maine Long-Range Facilities Master Plan for Schools**
-- URL: https://resources.finalsite.net/images/v1762289349/link75org/zgrmyxxp1l7vauktqnwj/2025-10-20_MSAD75PublicForum_2-WITHSUMMARYOFCOMMUNITYFEEDBACK.pdf
-- Format PDF
-- Note: Recent vote by the community on policymaking for schools.
----
-
-### Secondary Sources: Economic & Policy Context
+## Secondary Sources: Economic & Policy Context
 **Essential Programs Services Formula**
 - URL: https://themainemonitor.org/essential-programs-services-formula/
 - Key data:
@@ -164,9 +145,8 @@ Line chart showing:
 ** Portland Press Herald: 5 Takeaways from our REporting on Maine's School Construction Backlog
 - URL: https://www.pressherald.com/2025/10/02/5-takeaways-from-our-reporting-on-maines-school-construction-backlog/
 - Used for:
----
 
-### Supplementary Research: Individual School Closures
+## Supplementary Research: Individual School Closures
 
 The following sources were used to verify closure dates, fill data gaps, and provide case study context for specific schools:
 
@@ -246,26 +226,6 @@ While our pattern analysis identifies key risk factors, it cannot account for:
 - Community-specific factors not captured in quantitative data
 - Successful grassroots efforts to prevent closures
 - Political will and local decision-making dynamics
-
-### Data Currency
-
-- **NCES data**: Through 2023-24 school year (most recent available as of project completion)
-- **Maine DOE closed schools**: Through data download date (ongoing updates needed)
-- **Construction cost data**: Through 2024
-- **Policy documents**: Through April 2025
-
-**Note:** School closure data requires ongoing manual verification and updates. This visualization represents our best effort to compile accurate information from fragmented public sources.
-
----
-
-## Contact & Collaboration
-
-This is a living project. We welcome:
-
-- **Data corrections**: If you notice errors or have more accurate information
-- **Additional sources**: Suggestions for data sources we should incorporate
-- **Collaboration**: Opportunities to improve Maine's school data infrastructure
-- **Feedback**: How this tool can better serve Maine communities
 
 ---
 
