@@ -33,9 +33,12 @@ When schools close, entire communities suffer cascading consequences. Yet these 
 **Our Evidence:**
 Through analysis of enrollment trends, building conditions, economic indicators, and demographic data, we have identified measurable risk factors that predict school closures. Our interactive visualizations reveal which Maine school buildings need immediate attention.
 
+---
+
 <div class="center-text">
 
 **About the Maine Redevelopment Land Bank Authority**
+
 </div>
 
 The **Maine Redevelopment Land Bank Authority** was established by the State of Maine in 2021 as a public instrumentality with a clear mandate: to assist municipalities and other entities in redeveloping properties in order to return those properties to productive use. The legislature recognized that communities across Maine struggle with underutilized and abandoned properties that drag down local economies and quality of life.
