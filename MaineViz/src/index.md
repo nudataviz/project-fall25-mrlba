@@ -297,3 +297,13 @@ strong, b {
   background: #f8fafc;
 }
 </style>
+*Developed for the Maine Redevelopment Land Bank Authority. For detailed data sources and methodology, see our [Data & Methodology](./DataInfo) page.*
+
+
+```js
+// load here to get the download started, as it takes 10+ seconds
+const demographics = await FileAttachment("demographics.csv").csv({typed: true});
+const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
+const enrollmentHistory = await FileAttachment("school_enrollment_timeseries.csv").csv({typed: true});
+const epaSites = await FileAttachment("epa_sites.csv").csv({typed: true});
+```
