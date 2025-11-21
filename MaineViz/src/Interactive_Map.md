@@ -1,8 +1,48 @@
-# Maine Schools Visualization
+---
+title: Interactive Map
+---
 Visual of all schools Pre-K to High School on a map of Maine for the school year of 2023-2024.
 ---
-## Data Notes
-- **School points** are colored by type (elementary = blue, middle = orange, high = red, other = gray)
+## Background Information Needed To Understand Visuals:
+Accounding to Maine's DOE
+- Types of Schools:
+**Public** - Schools funded by taxpayers and operated by local school districts, open to all students in their area with no tuition.
+**Private Special Purpose** - Private schools serving specific student populations or specialized needs, such as schools for students with disabilities.
+**Private Non-Sectarian** - Private schools without religious affiliation that charge tuition and offer general education.
+**Private Sectarian** - Private schools affiliated with religious organizations that incorporate faith-based teachings into their curriculum.
+**Private** - 60% Publicly Funded - Private schools that receive most of their funding from public sources while maintaining private governance.
+**Charter** - Publicly funded schools operating independently under a charter with more curriculum flexibility but no tuition.
+**Technology Center** - Vocational centers providing specialized training in trades and technical skills to high school students.
+**Technology Region** - Regional centers providing technology infrastructure and support services to multiple school districts.
+**Regional Program Location** - Sites hosting specialized programs like special education services that serve students from multiple districts.
+**Indian Education** - Schools operated by or serving Native American tribal communities.
+**Unorganized Territory** - Schools in areas without formal municipal government, typically remote or rural locations.
+**Nontraditional Limited Purpose** - Alternative education programs like online schools or learning centers offering limited services outside traditional models.
+**Magnet** - Public schools with specialized themes or curricula designed to attract students from across district boundaries.
+**State Operated** - Schools run directly by the state rather than local districts, often serving specialized populations.
+
+# Types of Schools in Maine 2024-2025
+```js
+public_schools_lastyear = 546
+private_special_purpose_schools_lastyear = 89
+private_non_sectarian_schools_lastyear = 34
+private_sectarian_schools_lastyear = 16
+private_schools_lastyear = 13
+charter_schools_lastyear = 11
+tech_centers_lastyear = 19
+tech_regional_centers_lastyear = 8
+regional_program_location_sites_lastyear = 5
+Indian_edcuation_lastyear = 3
+unorganized_territory_lastyear = 3
+nontraditional_limited_purpose_schools_lastyear = 2
+magnet_schools_lastyear = 1
+state_operated_schools_lastyear = 1
+total_schools_lastyear = 751
+```
+
+---
+## Data Notes:
+- **School points** are colored by type (elementary = green, middle = blue, high = purple, other = gray)
 - **Private schools** have a black outline to distinguish them from public schools
 - **Hover** over any dot to see school details including name, location, type, and enrollment
 - Use the **filters** above to show/hide different school types and ownership categories
@@ -31,7 +71,47 @@ const params = new URLSearchParams({
   f: "json",
   returnGeometry: "false"
 });
+```
+```js
+// Determine school type from grades
+function determineTypeFromGrades(gradeLow, gradeHigh) {
+  const gradeMap = {
+    "PK": -1, "KG": 0, "0": 0,
+    "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
+    "6": 6, "7": 7, "8": 8, 
+    "9": 9, "10": 10, "11": 11, "12": 12,
+    "Adult": 13
+  };
+  
+  const low = gradeMap[gradeLow] ?? 0;
+  const high = gradeMap[gradeHigh] ?? 12;
+  const span = high - low;
+  
+  // K-12 and similar wide-range schools (spans 8+ grades)
+  if (span >= 8) return "k-12";
+  
+  // Elementary only: PK-5 or PK-6
+  if (high <= 6 && low <= 0) return "elementary";
+  
+  // Middle only: 6-8 or 7-8
+  if (low >= 5 && high <= 8) return "middle";
+  
+  // High only: 9-12
+  if (low >= 9 && high <= 12) return "high";
+  
+  // Elementary-Middle combo: e.g., K-8, PK-8
+  if (low <= 0 && high === 8) return "elementary-middle";
+  
+  // Middle-High combo: e.g., 6-12, 7-12
+  if (low >= 5 && low <= 7 && high === 12) return "middle-high";
+  
+  // Special cases
+  if (high === 0 || gradeHigh === "Adult") return "special";
+  
+  return "other";
+}
 
+// Fallback: Check for school type from name
 function determineSchoolType(name) {
   if (!name) return "other";
   const n = name.toLowerCase();
@@ -40,6 +120,17 @@ function determineSchoolType(name) {
   if (n.includes("high school") || n.includes("secondary")) return "high";
   return "other";
 }
+```
+```js
+// Fetch Maine schools data directly from NCES API
+const url = "https://nces.ed.gov/opengis/rest/services/K12_School_Locations/EDGE_GEOCODE_PUBLICSCH_2324/MapServer/0/query";
+
+const params = new URLSearchParams({
+  where: "STFIP='23'",
+  outFields: "NCESSCH,NAME,STREET,CITY,STATE,ZIP,LAT,LON,NMCNTY,LOCALE",
+  f: "json",
+  returnGeometry: "false"
+});
 
 let schools = [];
 
@@ -53,7 +144,7 @@ try {
       return {
         id: attrs.NCESSCH || "",
         name: attrs.NAME || "Unknown School",
-        type: determineSchoolType(attrs.NAME),
+        type: determineSchoolType(attrs.NAME),  // Using name-based for now
         ownership: "public",
         lat: attrs.LAT || 0,
         lon: attrs.LON || 0,
@@ -86,14 +177,42 @@ try {
 ```js
 // Create filters
 const typeFilter = view(Inputs.checkbox(
-  ["elementary", "middle", "high", "other"],
-  {label: "School Type", value: ["elementary", "middle", "high", "other"]}
+  ["elementary", "middle", "high", "k-12", "elementary-middle", "middle-high", "special", "other"],
+  {
+    label: "School Type", 
+    value: ["elementary", "middle", "high", "k-12", "elementary-middle", "middle-high", "special", "other"]
+  }
 ));
 
 const ownershipFilter = view(Inputs.checkbox(
   ["public", "private"],
   {label: "Ownership", value: ["public", "private"]}
 ));
+```
+```js
+// Filter the data based on selections
+const filteredSchools = schools.filter(d => 
+  typeFilter.includes(d.type) && ownershipFilter.includes(d.ownership)
+);
+```
+```js
+// Count schools by type
+function getGradeSpanCategory(type) {
+  switch(type) {
+    case "elementary":
+    case "middle":
+    case "high":
+      return "Single Level";
+    
+    case "k-12":
+    case "elementary-middle":
+    case "middle-high":
+      return "Multi Level";
+    
+    default:
+      return "Other/Special";
+  }
+}
 ```
 
 ```js
@@ -125,7 +244,6 @@ const filteredSchools = schools.filter(d =>
     <p style="color: #666; margin: 0.5rem 0 0 0;">Total Enrollment</p>
   </div>
 </div>
-
 ---
 
 ```js
@@ -139,15 +257,24 @@ const map = Plot.plot({
   },
   color: {
     legend: true,
-    domain: ["elementary", "middle", "high", "other"],
-    range: ["#3CA951", "#4269D0", "#FF725C", "#9498A0"], // elementary = green, middle = blue, high = orange, and other = gray
+    domain: ["elementary", "middle", "high", "k-12", "elementary-middle", "middle-high", "special", "other"],
+    range: [
+      "#E31A1C",  // elementary = red
+      "#33A02C",  // middle = green
+      "#6A3D9A",  // high = purple
+      "#FF7F00",  // k-12 = orange
+      "#FB9A99",  // elementary-middle = pink
+      "#B15928",  // middle-high = brown
+      "#1F78B4",  // special = blue
+      "#9498A0"   // other = gray
+    ],
     label: "School Type"
   },
   marks: [
-    // County boundaries (light blue)
+    // County boundaries
     Plot.geo(counties, {
-      fill: "#97BBF5",
-      stroke: "#fff",
+      fill: "#fff",
+      stroke: "#97BBF5",
       strokeWidth: 1.5
     }),
     
@@ -186,7 +313,9 @@ const summary = d3.rollup(
 );
 
 const summaryTable = Array.from(summary, ([type, stats]) => ({
-  'School Type': type.charAt(0).toUpperCase() + type.slice(1),
+  'School Type': type.split('-').map(word => 
+    word.charAt(0).toUpperCase() + word.slice(1)
+  ).join('-'),
   'Total': stats.count,
   'Public': stats.public,
   'Private': stats.private,
