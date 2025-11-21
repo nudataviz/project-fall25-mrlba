@@ -23,21 +23,21 @@ Accounding to Maine's DOE
 
 # Types of Schools in Maine 2024-2025
 ```js
-public_schools_lastyear = 546
-private_special_purpose_schools_lastyear = 89
-private_non_sectarian_schools_lastyear = 34
-private_sectarian_schools_lastyear = 16
-private_schools_lastyear = 13
-charter_schools_lastyear = 11
-tech_centers_lastyear = 19
-tech_regional_centers_lastyear = 8
-regional_program_location_sites_lastyear = 5
-Indian_edcuation_lastyear = 3
-unorganized_territory_lastyear = 3
-nontraditional_limited_purpose_schools_lastyear = 2
-magnet_schools_lastyear = 1
-state_operated_schools_lastyear = 1
-total_schools_lastyear = 751
+// public_schools_lastyear = 546
+// private_special_purpose_schools_lastyear = 89
+// private_non_sectarian_schools_lastyear = 34
+// private_sectarian_schools_lastyear = 16
+// private_schools_lastyear = 13
+// charter_schools_lastyear = 11
+// tech_centers_lastyear = 19
+// tech_regional_centers_lastyear = 8
+// regional_program_location_sites_lastyear = 5
+// Indian_edcuation_lastyear = 3
+// unorganized_territory_lastyear = 3
+// nontraditional_limited_purpose_schools_lastyear = 2
+// magnet_schools_lastyear = 1
+// state_operated_schools_lastyear = 1
+// total_schools_lastyear = 751
 ```
 
 ---
@@ -188,12 +188,6 @@ const ownershipFilter = view(Inputs.checkbox(
   ["public", "private"],
   {label: "Ownership", value: ["public", "private"]}
 ));
-```
-```js
-// Filter the data based on selections
-const filteredSchools = schools.filter(d => 
-  typeFilter.includes(d.type) && ownershipFilter.includes(d.ownership)
-);
 ```
 ```js
 // Count schools by type
