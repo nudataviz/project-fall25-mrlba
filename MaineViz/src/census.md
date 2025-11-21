@@ -1,8 +1,8 @@
 ---
-title: School Risk Assessment POC with Demographics, Enrollment, and EPA data
+title: School Closure Risk Assessment POC with Demographics, Enrollment, and EPA data
 ---
 # Risk Assessment POC 
-This page is a POC that displays demographic and school information for Maine schools. The intent is to merge this with the interactive map view so that when a school is selected, these data are presented (albeit in a much more compact and consumable fashion).
+This page is a POC that displays demographic and school information for Maine schools. The intent is to merge this with the Interactive Map view so that when a school is selected, these data are presented (albeit in a much more compact and consumable fashion).
 ```js
 import * as Inputs from "npm:@observablehq/inputs";
 import * as Plot from "npm:@observablehq/plot";
