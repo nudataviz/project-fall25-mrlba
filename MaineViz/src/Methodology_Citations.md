@@ -119,6 +119,10 @@ Line chart showing:
 - Format: GeoJSON/Shapefile
 - Used for: Municipal boundary overlays and rural/urban classification
 
+**Maine Long-Range Facilities Master Plan for Schools**
+- URL: https://resources.finalsite.net/images/v1762289349/link75org/zgrmyxxp1l7vauktqnwj/2025-10-20_MSAD75PublicForum_2-WITHSUMMARYOFCOMMUNITYFEEDBACK.pdf
+- Format PDF
+- Note: Recent vote by the community on policymaking for schools.
 ---
 
 ### Secondary Sources: Economic & Policy Context
