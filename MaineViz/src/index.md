@@ -4,11 +4,11 @@ title: Maine School Closures, A Predictable Crisis
 
 # Maine School Closures: A Predictable Crisis
 
-Maine's rural communities are losing their schools. Rising construction costs, aging infrastructure, and limited funding are converging to make closures inevitable—but predictable. 
+Maine's rural communities are losing their schools. Rising construction costs, aging infrastructure, and limited funding are converging to make closures inevitable, but predictable. 
 
 **By understanding the pattern, we can identify schools at risk and act before these community assets are lost.**
 
-[Main interactive map: MaineSchoolVisualization.md aka Open + Closed schools *See DataInfo.md for mor of my explanation]
+[Main interactive map: MaineSchoolVisualization.md aka Open + Closed schools *See DataInfo.md for mor of my explanation]  
 
 ---
 
@@ -16,7 +16,7 @@ Maine's rural communities are losing their schools. Rising construction costs, a
 
 Over the past decade, Maine has seen a steady stream of school closures, concentrated in rural communities with aging buildings. When we map these closures and examine what these schools have in common, a clear pattern emerges.
 
-[Visualization Idea: Building age histogram  aka showing concentration of schools built 1950s-1970s, with closed schools highlighted]
+[Visualization Idea: Building age histogram aka showing concentration of schools built 1950s-1970s, with closed schools highlighted] 
 
 ### What Closed Schools Have in Common
 
@@ -35,20 +35,18 @@ Most closed schools share these characteristics:
 
 Maine's school infrastructure crisis has three converging causes that are accelerating closures:
 
-(Turns out it's been a ticking time bomb!)
-
-Chain effect: Ageing population → Fewer students → lower per-pupil state subsidies → tighter local budgets → deferred maintenance → accelerated building failure + more factors like contruction costs
+Chain effect: Aging population → Fewer students → lower per-pupil state subsidies → tighter local budgets → deferred maintenance → accelerated building failure + more factors like contruction costs
 
 [Idea, we can make a mermaid diagram]
 
-### Ageing population
-Maine is the oldest state in America, with a median age of 45. The population of school-age children (0-19) is projected to decline 12% between 2016-2026—a loss of nearly 34,000 students. This isn't temporary and is quite structural. [Source](https://www.maine.gov/dafs/economist/sites/maine.gov.dafs.economist/files/inline-files/Maine%20Population%20Outlook%20to%202026.pdf)
+### Aging population
+Maine is the oldest state in America, with a median age of 45. The population of school-age children (0-19) is projected to decline 12% between 2016-2026, a loss of nearly 34,000 students. This isn't temporary and is quite structural. [Source](https://www.maine.gov/dafs/economist/sites/maine.gov.dafs.economist/files/inline-files/Maine%20Population%20Outlook%20to%202026.pdf)
 
 Reasons:
 
 - Baby boomer retirement: The 65+ population will grow 37% while school-age population shrinks
 - Low birth rates: Maine's birth rate is lower than the national average, and has been for decades
-- Out-migration of young families: Working-age population (20-64) is declining 6%, leaving their parents behind in the vacation state.'
+- Out-migration of young families: Working-age population (20-64) is declining 6%, leaving their parents behind in the vacation state.
 
 [Idea, show maine's school-age population vs. 65+ population from 2010-2025]
 
@@ -56,7 +54,7 @@ Reasons:
 
 Many of Maine's schools were built during a post-war construction boom in the 1950s-1970s. These buildings are now 50-75 years old and showing their age: outdated electrical systems, inadequate HVAC, failing roofs, accessibility issues requiring expensive remediation. This makes sense because of the ageing population and less enrollment [Source](https://wgme.com/news/i-team/new-state-summary-outlines-scope-of-maines-11-billion-school-infrastructure-crisis)
 
-Agnes Gray Elementary School, built in 1890, closed abruptly in February 2024 after inspections found critical safety concerns. Students were displaced to two nearby schools while awaiting repairs that the Oxford Hills School District ultimately cannot afford. This pattern—a school operating until it suddenly cannot—is becoming increasingly common.
+Agnes Gray Elementary School, built in 1890, closed abruptly in February 2024 after inspections found critical safety concerns. Students were displaced to two nearby schools while awaiting repairs that the Oxford Hills School District ultimately cannot afford. This pattern, a school operating until it suddenly cannot, is becoming increasingly common.
 
 [Average building age metrics]
 
@@ -175,7 +173,7 @@ Schools showing these signs are likely closure candidates within 2-5 years:
 - Failed bond votes or state funding applications  
 - Within 10 miles of another school (easy consolidation)
 
-The window for intervention is narrow—typically 12-24 months from closure discussion to building vacancy. Early identification is critical.
+The window for intervention is narrow, typically 12-24 months from closure discussion to building vacancy. Early identification is critical.
 
 ---
 

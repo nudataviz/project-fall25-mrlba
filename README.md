@@ -90,7 +90,15 @@ Additional data sources include:
  
 ## Technical Approach
  
- 
+## How To Run
+- Clone Repository:
+    git clone https://github.com/nudataviz/project-fall25-RachelSchoenberg.git
+    cd MaineViz
+- Install Observable Framework:
+    npm install
+-  Start The Framework:
+    npm run dev
+
 ## Team
  
 | Name | Role |
