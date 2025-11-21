@@ -8,10 +8,10 @@ This page is a POC that displays demographic and school information for Maine sc
 import * as Inputs from "npm:@observablehq/inputs";
 import * as Plot from "npm:@observablehq/plot";
 
-const demographics = await FileAttachment("demographics.csv").csv({typed: true});
-const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
-const enrollmentHistory = await FileAttachment("school_enrollment_timeseries.csv").csv({typed: true});
-const epaSites = await FileAttachment("epa_sites.csv").csv({typed: true});
+const demographics = await FileAttachment("data/demographics.csv").csv({typed: true});
+const childPop = await FileAttachment("data/tract_child_population.csv").csv({typed: true});
+const enrollmentHistory = await FileAttachment("data/school_enrollment_timeseries.csv").csv({typed: true});
+const epaSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
 
 // Haversine distance function (returns distance in miles)
 function distance(lat1, lon1, lat2, lon2) {
