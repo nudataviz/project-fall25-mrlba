@@ -1,5 +1,5 @@
 ---
-title: Data Sources and Methodology
+title: Methodology, Data Sources, and Citations
 ---
 
 # Data Sources and Methodology

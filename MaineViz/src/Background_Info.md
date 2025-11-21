@@ -1,5 +1,5 @@
 ---
-title: Risk Analysis (The Why) 
+title: Background Information 
 ---
 Maine's school infrastructure faces three simultaneous crises:
 1. **Age**: 68% of schools exceed 40-year equipment life expectancy

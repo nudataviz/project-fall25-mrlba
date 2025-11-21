@@ -1,4 +1,6 @@
-# Maine Schools Visualization
+---
+title: Interactive Map
+---
 Visual of all schools Pre-K to High School on a map of Maine for the school year of 2023-2024.
 ---
 ## Background Information Needed To Understand Visuals:
