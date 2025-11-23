@@ -1,16 +1,17 @@
 ---
 title: School Closure Risk Assessment POC with Demographics, Enrollment, and EPA data
 ---
+
 # Risk Assessment POC 
 This page is a POC that displays demographic and school information for Maine schools. The intent is to merge this with the Interactive Map view so that when a school is selected, these data are presented (albeit in a much more compact and consumable fashion).
 ```js
 import * as Inputs from "npm:@observablehq/inputs";
 import * as Plot from "npm:@observablehq/plot";
 
-const demographics = await FileAttachment("demographics.csv").csv({typed: true});
-const childPop = await FileAttachment("tract_child_population.csv").csv({typed: true});
-const enrollmentHistory = await FileAttachment("school_enrollment_timeseries.csv").csv({typed: true});
-const epaSites = await FileAttachment("epa_sites.csv").csv({typed: true});
+const demographics = await FileAttachment("data/demographics.csv").csv({typed: true});
+const childPop = await FileAttachment("data/tract_child_population.csv").csv({typed: true});
+const enrollmentHistory = await FileAttachment("data/school_enrollment_timeseries.csv").csv({typed: true});
+const epaSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
 
 // Haversine distance function (returns distance in miles)
 function distance(lat1, lon1, lat2, lon2) {

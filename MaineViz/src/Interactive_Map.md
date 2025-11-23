@@ -23,21 +23,21 @@ Accounding to Maine's DOE
 
 # Types of Schools in Maine 2024-2025
 ```js
-public_schools_lastyear = 546
-private_special_purpose_schools_lastyear = 89
-private_non_sectarian_schools_lastyear = 34
-private_sectarian_schools_lastyear = 16
-private_schools_lastyear = 13
-charter_schools_lastyear = 11
-tech_centers_lastyear = 19
-tech_regional_centers_lastyear = 8
-regional_program_location_sites_lastyear = 5
-Indian_edcuation_lastyear = 3
-unorganized_territory_lastyear = 3
-nontraditional_limited_purpose_schools_lastyear = 2
-magnet_schools_lastyear = 1
-state_operated_schools_lastyear = 1
-total_schools_lastyear = 751
+// public_schools_lastyear = 546
+// private_special_purpose_schools_lastyear = 89
+// private_non_sectarian_schools_lastyear = 34
+// private_sectarian_schools_lastyear = 16
+// private_schools_lastyear = 13
+// charter_schools_lastyear = 11
+// tech_centers_lastyear = 19
+// tech_regional_centers_lastyear = 8
+// regional_program_location_sites_lastyear = 5
+// Indian_edcuation_lastyear = 3
+// unorganized_territory_lastyear = 3
+// nontraditional_limited_purpose_schools_lastyear = 2
+// magnet_schools_lastyear = 1
+// state_operated_schools_lastyear = 1
+// total_schools_lastyear = 751
 ```
 
 ---
@@ -190,12 +190,6 @@ const ownershipFilter = view(Inputs.checkbox(
 ));
 ```
 ```js
-// Filter the data based on selections
-const filteredSchools = schools.filter(d => 
-  typeFilter.includes(d.type) && ownershipFilter.includes(d.ownership)
-);
-```
-```js
 // Count schools by type
 function getGradeSpanCategory(type) {
   switch(type) {
@@ -325,83 +319,8 @@ const summaryTable = Array.from(summary, ([type, stats]) => ({
 display(Inputs.table(summaryTable));
 ```
 
-This page displays demographic data from `demographics.csv`.
-```js
-import * as Inputs from "npm:@observablehq/inputs";
+## Challenges
+- Maine DOE Schools Open and Closed Report (https://neo.maine.gov/DOE/neo/Supersearch/ContactSearch/SearchByOpenAndClosedSchools) only had 337 entries. Most entries were either missing information, duplicate entries, not a school, or not in Maine.
+- Maine DOE Data Warehouse (https://www.maine.gov/doe/data-reporting/warehouse) had 751 schools, but only had how many of each school type, no further data.
+- We called and submitted a data request with the Maine Department of Education
 
-const demographics = await FileAttachment("demographics.csv").csv({typed: true});
-const rows = demographics.filter(d => d.address && d.address.trim().length > 0);
-const addresses = [...new Set(rows.map(d => d.address))].sort();
-```
-```js
-// Show loading status
-if (rows.length === 0) {
-  display(html`<div class="demographics-card">
-    <p>Loading school demographics data...</p>
-  </div>`);
-}
-```
-```js
-const selectedAddress = view(Inputs.select(addresses, {label: "Select an address"}));
-```
-```js
-const data = rows.find(d => d.address === selectedAddress);
-```
-```js
-html`<div class="demographics-card">
-  <h2>${data?.address || "No address selected"}</h2>
-  <p><strong>FIPS GEOID:</strong> ${data?.geoid || "N/A"}</p>
-  <p><strong>Location:</strong> ${data?.state}-${data?.county}-${data?.tract}${data?.block ? `-${data?.block}` : ""}</p>
-  <hr>
-  <table>
-    <tr><th>Median household income</th><td>$${data?.income?.toLocaleString() || "N/A"}</td></tr>
-    <tr><th>Poverty rate</th><td>${data?.poverty_rate?.toFixed(1) || "N/A"}%</td></tr>
-    <tr><th>Poverty (count)</th><td>${data?.poverty_below || "N/A"} of ${data?.poverty_total || "N/A"}</td></tr>
-    <tr><th>Unemployment rate</th><td>${data?.unemployment?.toFixed(1) || "N/A"}%</td></tr>
-    <tr><th>White population</th><td>${data?.white?.toLocaleString() || "N/A"}</td></tr>
-    <tr><th>Black population</th><td>${data?.black?.toLocaleString() || "N/A"}</td></tr>
-    <tr><th>Hispanic/Latino population</th><td>${data?.hispanic?.toLocaleString() || "N/A"}</td></tr>
-    <tr><th>Bachelor's degree or higher</th><td>${data?.bachelors?.toFixed(1) || "N/A"}%</td></tr>
-    <tr><th>Median age</th><td>${data?.median_age?.toFixed(1) || "N/A"}</td></tr>
-  </table>
-</div>`
-```
-
-<style>
-.demographics-card {
-  max-width: 700px;
-  margin: 2rem auto;
-  padding: 2rem;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.demographics-card h2 {
-  margin-top: 0;
-  color: #333;
-}
-
-.demographics-card table {
-  width: 100%;
-  margin-top: 1rem;
-}
-
-.demographics-card th {
-  text-align: left;
-  padding: 0.5rem;
-  color: #444;
-  font-weight: 600;
-}
-
-.demographics-card td {
-  text-align: right;
-  padding: 0.5rem;
-  font-weight: 600;
-}
-
-.demographics-card tr:nth-child(odd) {
-  background: #f3f3f3;
-}
-</style>
