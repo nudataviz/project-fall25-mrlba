@@ -11,6 +11,8 @@ import {feature} from "npm:topojson-client";
 // Load all our datasets 
 const demographics = await FileAttachment("data/demographics.csv").csv({typed: true});
 const epaSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
+const childPop = await FileAttachment("data/tract_child_population.csv").csv({typed: true});
+const enrollmentHistory = await FileAttachment("data/school_enrollment_timeseries.csv").csv({typed: true});
 
 // Load county boundaries
 const us = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json").then(r => r.json());
@@ -151,6 +153,25 @@ function renderSchoolDetails(school) {
     .sort((a, b) => a.distance - b.distance)
     .slice(0, 3);
 
+  // Get enrollment history for this school
+  const enrollmentData = school.ncessch ? 
+    enrollmentHistory.filter(d => d.ncessch === school.ncessch).sort((a, b) => a.year - b.year) : 
+    [];
+
+  // Get child population time series for this school's tract
+  const tractData = school.geoid ? 
+    childPop.filter(d => d.geoid === school.geoid).sort((a, b) => a.year - b.year) : 
+    [];
+
+  // Calculate trends
+  const enrollTrend = enrollmentData.length > 1 ? 
+    ((enrollmentData[enrollmentData.length - 1].enrollment - enrollmentData[0].enrollment) / enrollmentData[0].enrollment * 100) : 
+    null;
+
+  const childPopTrend = tractData.length > 0 ? 
+    ((tractData[tractData.length - 1].pop_under_5 - tractData[0].pop_under_5) / tractData[0].pop_under_5 * 100) : 
+    null;
+
   let epaSitesHTML = '';
   if (nearbySites.length > 0) {
     const sitesListHTML = nearbySites.map(site => `
@@ -182,11 +203,63 @@ function renderSchoolDetails(school) {
     `;
   }
 
+  // Create enrollment trend chart
+  let enrollmentChartHTML = '';
+  if (enrollmentData.length > 1) {
+    const chart = Plot.plot({
+      width: 280,
+      height: 120,
+      marginTop: 20,
+      marginRight: 10,
+      marginBottom: 30,
+      marginLeft: 40,
+      x: {label: null, tickFormat: d => d.toString()},
+      y: {label: "Students", grid: true},
+      marks: [
+        Plot.lineY(enrollmentData, {x: "year", y: "enrollment", stroke: "#007bff", strokeWidth: 2}),
+        Plot.dot(enrollmentData, {x: "year", y: "enrollment", fill: "#007bff", r: 3}),
+        Plot.ruleY([0])
+      ]
+    });
+    enrollmentChartHTML = `
+      <div class="detail-section">
+        <h4>Enrollment Trend ${enrollTrend !== null ? `(${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%)` : ''}</h4>
+        ${chart.outerHTML}
+      </div>
+    `;
+  }
+
+  // Create child population trend chart
+  let childPopChartHTML = '';
+  if (tractData.length > 1) {
+    const chart = Plot.plot({
+      width: 280,
+      height: 120,
+      marginTop: 20,
+      marginRight: 10,
+      marginBottom: 30,
+      marginLeft: 40,
+      x: {label: null, tickFormat: d => d.toString()},
+      y: {label: "Children <5", grid: true},
+      marks: [
+        Plot.lineY(tractData, {x: "year", y: "pop_under_5", stroke: "#28a745", strokeWidth: 2}),
+        Plot.dot(tractData, {x: "year", y: "pop_under_5", fill: "#28a745", r: 3}),
+        Plot.ruleY([0])
+      ]
+    });
+    childPopChartHTML = `
+      <div class="detail-section">
+        <h4>Area Children Under 5 ${childPopTrend !== null ? `(${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%)` : ''}</h4>
+        ${chart.outerHTML}
+      </div>
+    `;
+  }
+
   detailPanel.innerHTML = `
-    <h3 style="margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
+    <h3 style="margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem; font-size: 0.95rem;">
       ${school.address.split(' - ')[0]}
     </h3>
-    <p style="font-size: 0.85em; color: #666; margin-top: 0.25rem;">
+    <p style="font-size: 0.75em; color: #666; margin-top: 0.25rem;">
       ${school.address.split(' - ')[1] || ''}
     </p>
     
@@ -213,7 +286,11 @@ function renderSchoolDetails(school) {
     
     ${lunchProgramHTML}
     
-    <a href="/census" style="display: block; margin-top: 1rem; padding: 0.75rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600;">
+    ${enrollmentChartHTML}
+    
+    ${childPopChartHTML}
+    
+    <a href="/census" style="display: block; margin-top: 1rem; padding: 0.5rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600; font-size: 0.85rem;">
       View Complete Analysis →
     </a>
   `;
@@ -248,13 +325,13 @@ display(container);
   background: white;
   border: 1px solid #ddd;
   border-radius: 8px;
-  padding: 1.5rem;
+  padding: 1rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 .detail-section {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
   border-top: 1px solid #f0f0f0;
 }
 
@@ -264,7 +341,7 @@ display(container);
 }
 
 .detail-section h4 {
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   color: #555;
   margin: 0 0 0.5rem 0;
   font-weight: 600;
@@ -272,21 +349,21 @@ display(container);
 
 .detail-table {
   width: 100%;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
 }
 
 .detail-table th {
   text-align: left;
   color: #666;
   font-weight: 500;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
   width: 55%;
 }
 
 .detail-table td {
   text-align: right;
   font-weight: 600;
-  padding: 0.35rem 0;
+  padding: 0.25rem 0;
 }
 
 .detail-table tr:not(:last-child) {
