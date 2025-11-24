@@ -45,6 +45,52 @@ const schools = demographics
 ```
 
 ```js
+import * as Inputs from "npm:@observablehq/inputs";
+
+// Filters
+const ownershipFilter = view(Inputs.checkbox(
+  ["Public", "Private"],
+  {label: "School Type", value: ["Public", "Private"]}
+));
+
+const epaFilter = view(Inputs.checkbox(
+  ["Near EPA sites", "Not near EPA sites"],
+  {label: "Environmental Status", value: ["Near EPA sites", "Not near EPA sites"]}
+));
+```
+
+```js
+// Apply filters
+const filteredSchools = schools.filter(d => {
+  const ownershipMatch = ownershipFilter.includes(d.school_type);
+  const epaMatch = 
+    (epaFilter.includes("Near EPA sites") && d.nearEPA) ||
+    (epaFilter.includes("Not near EPA sites") && !d.nearEPA);
+  
+  return ownershipMatch && epaMatch;
+});
+```
+
+<div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Schools Shown</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.school_type === 'Public').length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Public Schools</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.school_type === 'Private').length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Private Schools</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.nearEPA).length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Near EPA Sites</p>
+  </div>
+</div>
+
+```js
 // Map with pointer interaction
 const map = Plot.plot({
   width: 975,
@@ -53,7 +99,7 @@ const map = Plot.plot({
     type: "albers-usa",
     domain: {
       type: "MultiPoint",
-      coordinates: schools.map(d => [d.lon, d.lat])
+      coordinates: filteredSchools.map(d => [d.lon, d.lat])
     }
   },
   marks: [
@@ -62,7 +108,7 @@ const map = Plot.plot({
       stroke: "#999",
       strokeWidth: 1
     }),
-    Plot.dot(schools, {
+    Plot.dot(filteredSchools, {
       x: "lon",
       y: "lat",
       r: 5,
@@ -73,7 +119,7 @@ const map = Plot.plot({
       pointerEvents: "all",
       cursor: "pointer"
     }),
-    Plot.tip(schools, Plot.pointer({
+    Plot.tip(filteredSchools, Plot.pointer({
       x: "lon",
       y: "lat",
       title: d => `${d.address.split(" - ")[0]}\nClick for details`
@@ -181,8 +227,8 @@ map.addEventListener("click", (event) => {
   
   if (clickedCircle.tagName === "circle") {
     const index = Array.from(circles).indexOf(clickedCircle);
-    if (index >= 0 && index < schools.length) {
-      renderSchoolDetails(schools[index]);
+    if (index >= 0 && index < filteredSchools.length) {
+      renderSchoolDetails(filteredSchools[index]);
     }
   }
 });
