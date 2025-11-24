@@ -45,7 +45,7 @@ const schools = demographics
 ```
 
 ```js
-// Map
+// Map with pointer interaction
 const map = Plot.plot({
   width: 975,
   height: 700,
@@ -68,7 +68,10 @@ const map = Plot.plot({
       r: 5,
       fill: "#e74c3c",
       stroke: "#fff",
-      strokeWidth: 1.5
+      strokeWidth: 1.5,
+      // Make dots respond to pointer events
+      pointerEvents: "all",
+      cursor: "pointer"
     }),
     Plot.tip(schools, Plot.pointer({
       x: "lon",
@@ -170,39 +173,17 @@ function renderSchoolDetails(school) {
   `;
 }
 
-// Attach click handler - use the pointer transform to get correct coordinates
+// Listen to Plot's pointer events on the SVG
 map.addEventListener("click", (event) => {
-  // Get the SVG element and create a point in SVG coordinate space
-  const svg = event.currentTarget;
-  const pt = svg.createSVGPoint();
-  pt.x = event.clientX;
-  pt.y = event.clientY;
+  // Find which school dot was clicked by checking the circles
+  const circles = map.querySelectorAll("circle");
+  const clickedCircle = event.target;
   
-  // Transform to SVG coordinates
-  const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
-  const clickX = svgP.x;
-  const clickY = svgP.y;
-  
-  const dots = map.querySelectorAll("circle");
-  
-  let closestIndex = -1;
-  let minDist = Infinity;
-
-  dots.forEach((dot, i) => {
-    const cx = +dot.getAttribute("cx");
-    const cy = +dot.getAttribute("cy");
-    const dist = Math.hypot(cx - clickX, cy - clickY);
-
-    if (dist < minDist) {
-      minDist = dist;
-      closestIndex = i;
+  if (clickedCircle.tagName === "circle") {
+    const index = Array.from(circles).indexOf(clickedCircle);
+    if (index >= 0 && index < schools.length) {
+      renderSchoolDetails(schools[index]);
     }
-  });
-
-  // Use a larger threshold to match Plot's pointer behavior (around 20-30px)
-  if (minDist < 30) {
-    console.log("School clicked:", schools[closestIndex]);
-    renderSchoolDetails(schools[closestIndex]);
   }
 });
 
