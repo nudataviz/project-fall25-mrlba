@@ -1,0 +1,268 @@
+---
+title: Maine Schools Interactive Map
+---
+
+Visual map of all Maine schools with detailed demographic and performance data.
+
+```js
+import * as Plot from "npm:@observablehq/plot";
+import {feature} from "npm:topojson-client";
+
+// Load all our datasets 
+const demographics = await FileAttachment("data/demographics.csv").csv({typed: true});
+const epaSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
+
+// Load county boundaries
+const us = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json").then(r => r.json());
+const counties = feature(us, us.objects.counties)
+  .features
+  .filter(d => d.id.startsWith("23"));
+
+// Helper functions
+function distance(lat1, lon1, lat2, lon2) {
+  const R = 3959;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) * Math.sin(dLon/2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
+
+function formatStatus(status) {
+  const statuses = {"1": "Currently operational", "2": "Closed", "3": "Future", "4": "Inactive"};
+  return statuses[status] || status || "N/A";
+}
+
+// Prepare schools with EPA proximity
+const schools = demographics
+  .filter(d => d.lat && d.lon && d.address)
+  .map(school => ({
+    ...school,
+    nearEPA: epaSites.some(site => distance(school.lat, school.lon, site.lat, site.lon) < 2)
+  }));
+```
+
+```js
+// Map
+const map = Plot.plot({
+  width: 975,
+  height: 700,
+  projection: {
+    type: "albers-usa",
+    domain: {
+      type: "MultiPoint",
+      coordinates: schools.map(d => [d.lon, d.lat])
+    }
+  },
+  marks: [
+    Plot.geo(counties, {
+      fill: "#f5f5f5",
+      stroke: "#999",
+      strokeWidth: 1
+    }),
+    Plot.dot(schools, {
+      x: "lon",
+      y: "lat",
+      r: 5,
+      fill: "#e74c3c",
+      stroke: "#fff",
+      strokeWidth: 1.5
+    }),
+    Plot.tip(schools, Plot.pointer({
+      x: "lon",
+      y: "lat",
+      title: d => `${d.address.split(" - ")[0]}\nClick for details`
+    }))
+  ]
+});
+
+// Create detail panel container
+const detailPanel = document.createElement("div");
+detailPanel.id = "detail-panel";
+detailPanel.className = "detail-panel";
+detailPanel.innerHTML = `
+  <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+    <div style="text-align: center; color: #999;">
+      <p style="font-size: 3rem; margin: 0;">📍</p>
+      <p>Click on a school to view details</p>
+    </div>
+  </div>
+`;
+
+// Function to render school details
+function renderSchoolDetails(school) {
+  const nearbySites = epaSites
+    .map(site => ({
+      ...site,
+      distance: distance(school.lat, school.lon, site.lat, site.lon)
+    }))
+    .filter(site => site.distance < 2)
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 3);
+
+  let epaSitesHTML = '';
+  if (nearbySites.length > 0) {
+    const sitesListHTML = nearbySites.map(site => `
+      <div style="font-size: 0.85em; margin-top: 0.5rem;">
+        ${site.site_name}<br>
+        <span style="color: #666;">${site.status} • ${site.distance.toFixed(2)} mi</span>
+      </div>
+    `).join('');
+    
+    epaSitesHTML = `
+      <div style="background: #fff3cd; padding: 0.75rem; border-radius: 4px; border-left: 4px solid #dc3545; margin-top: 1rem;">
+        <strong>⚠️ ${nearbySites.length} EPA Site${nearbySites.length > 1 ? 's' : ''}</strong>
+        ${sitesListHTML}
+      </div>
+    `;
+  }
+
+  let lunchProgramHTML = '';
+  if (school.school_type === "Public" && school.total_frl) {
+    lunchProgramHTML = `
+      <div class="detail-section">
+        <h4>Lunch Program</h4>
+        <table class="detail-table">
+          <tr><th>Free/Reduced</th><td>${school.total_frl.toLocaleString()}</td></tr>
+          <tr><th>FRL Rate</th><td>${school.enrollment ? ((school.total_frl / school.enrollment) * 100).toFixed(1) : "N/A"}%</td></tr>
+          <tr><th>Teachers (FTE)</th><td>${school.fte || "N/A"}</td></tr>
+        </table>
+      </div>
+    `;
+  }
+
+  detailPanel.innerHTML = `
+    <h3 style="margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
+      ${school.address.split(' - ')[0]}
+    </h3>
+    <p style="font-size: 0.85em; color: #666; margin-top: 0.25rem;">
+      ${school.address.split(' - ')[1] || ''}
+    </p>
+    
+    <div class="detail-section">
+      <h4>School Profile</h4>
+      <table class="detail-table">
+        <tr><th>Type</th><td>${school.school_type}</td></tr>
+        <tr><th>Status</th><td>${formatStatus(school.status)}</td></tr>
+        <tr><th>Enrollment</th><td>${school.enrollment?.toLocaleString() || "N/A"}</td></tr>
+        <tr><th>Grades</th><td>${school.grade_low || "?"}-${school.grade_high || "?"}</td></tr>
+      </table>
+    </div>
+    
+    ${epaSitesHTML}
+    
+    <div class="detail-section">
+      <h4>Demographics</h4>
+      <table class="detail-table">
+        <tr><th>Median Income</th><td>$${school.income?.toLocaleString() || "N/A"}</td></tr>
+        <tr><th>Poverty Rate</th><td>${school.poverty_rate?.toFixed(1) || "N/A"}%</td></tr>
+        <tr><th>Unemployment</th><td>${school.unemployment?.toFixed(1) || "N/A"}%</td></tr>
+      </table>
+    </div>
+    
+    ${lunchProgramHTML}
+    
+    <a href="/census" style="display: block; margin-top: 1rem; padding: 0.75rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600;">
+      View Complete Analysis →
+    </a>
+  `;
+}
+
+// Attach click handler - use the pointer transform to get correct coordinates
+map.addEventListener("click", (event) => {
+  // Get the SVG element and create a point in SVG coordinate space
+  const svg = event.currentTarget;
+  const pt = svg.createSVGPoint();
+  pt.x = event.clientX;
+  pt.y = event.clientY;
+  
+  // Transform to SVG coordinates
+  const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const clickX = svgP.x;
+  const clickY = svgP.y;
+  
+  const dots = map.querySelectorAll("circle");
+  
+  let closestIndex = -1;
+  let minDist = Infinity;
+
+  dots.forEach((dot, i) => {
+    const cx = +dot.getAttribute("cx");
+    const cy = +dot.getAttribute("cy");
+    const dist = Math.hypot(cx - clickX, cy - clickY);
+
+    if (dist < minDist) {
+      minDist = dist;
+      closestIndex = i;
+    }
+  });
+
+  // Use a larger threshold to match Plot's pointer behavior (around 20-30px)
+  if (minDist < 30) {
+    console.log("School clicked:", schools[closestIndex]);
+    renderSchoolDetails(schools[closestIndex]);
+  }
+});
+
+// Create container with map and detail panel side by side
+const container = document.createElement("div");
+container.style.cssText = "display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: start;";
+container.appendChild(map);
+container.appendChild(detailPanel);
+
+// Return the container to display it
+display(container);
+```
+
+<style>
+.detail-panel {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.detail-section {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.detail-section:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.detail-section h4 {
+  font-size: 0.9rem;
+  color: #555;
+  margin: 0 0 0.5rem 0;
+  font-weight: 600;
+}
+
+.detail-table {
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+.detail-table th {
+  text-align: left;
+  color: #666;
+  font-weight: 500;
+  padding: 0.35rem 0;
+  width: 55%;
+}
+
+.detail-table td {
+  text-align: right;
+  font-weight: 600;
+  padding: 0.35rem 0;
+}
+
+.detail-table tr:not(:last-child) {
+  border-bottom: 1px solid #f5f5f5;
+}
+</style>
