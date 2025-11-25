@@ -97,13 +97,14 @@ const filteredSchools = schools.filter(d => {
 const map = Plot.plot({
   width: 975,
   height: 700,
-  projection: {
-    type: "albers-usa",
-    domain: {
+  projection: ({width, height}) => d3.geoAlbers()
+    .rotate([75, 0])
+    .center([0, 45])
+    .translate([width / 2, height / 2])
+    .fitExtent([[20, 20], [width - 20, height - 20]], {
       type: "MultiPoint",
       coordinates: filteredSchools.map(d => [d.lon, d.lat])
-    }
-  },
+    }),
   marks: [
     Plot.geo(counties, {
       fill: "#f5f5f5",
