@@ -49,6 +49,43 @@ const schools = demographics
 ```js
 import * as Inputs from "npm:@observablehq/inputs";
 
+// Risk factor weight controls
+const enrollmentDeclineWeight = view(Inputs.range([0, 10], {
+  label: "Enrollment Decline Weight",
+  step: 0.5,
+  value: 3
+}));
+
+const childPopDeclineWeight = view(Inputs.range([0, 10], {
+  label: "Child Population Decline Weight",
+  step: 0.5,
+  value: 2
+}));
+
+const epaProximityWeight = view(Inputs.range([0, 10], {
+  label: "EPA Site Proximity Weight",
+  step: 0.5,
+  value: 1.5
+}));
+
+const povertyWeight = view(Inputs.range([0, 10], {
+  label: "Poverty Rate Weight",
+  step: 0.5,
+  value: 2
+}));
+
+const educationWeight = view(Inputs.range([0, 10], {
+  label: "Low Education Weight",
+  step: 0.5,
+  value: 1.5
+}));
+
+const unemploymentWeight = view(Inputs.range([0, 10], {
+  label: "Unemployment Weight",
+  step: 0.5,
+  value: 2
+}));
+
 // Filters
 const ownershipFilter = view(Inputs.checkbox(
   ["Public", "Private"],
@@ -62,8 +99,85 @@ const epaFilter = view(Inputs.checkbox(
 ```
 
 ```js
+// Calculate risk scores for each school
+console.log("Total schools before risk calculation:", schools.length);
+
+const schoolsWithRisk = schools.map(school => {
+  let riskScore = 0;
+  let riskFactors = [];
+  
+  // 1. Enrollment decline (if data available)
+  const enrollmentData = school.ncessch ? 
+    enrollmentHistory.filter(d => d.ncessch === school.ncessch).sort((a, b) => a.year - b.year) : [];
+  
+  if (enrollmentData.length > 1) {
+    const enrollTrend = ((enrollmentData[enrollmentData.length - 1].enrollment - enrollmentData[0].enrollment) / enrollmentData[0].enrollment * 100);
+    if (enrollTrend < -10) {
+      riskScore += enrollmentDeclineWeight;
+      riskFactors.push(`Enrollment declining (${enrollTrend.toFixed(1)}%)`);
+    }
+  }
+  
+  // 2. Child population decline (if data available)
+  const tractData = school.geoid ? 
+    childPop.filter(d => d.geoid === school.geoid).sort((a, b) => a.year - b.year) : [];
+  
+  if (tractData.length > 0) {
+    const childPopTrend = ((tractData[tractData.length - 1].pop_under_5 - tractData[0].pop_under_5) / tractData[0].pop_under_5 * 100);
+    if (childPopTrend < -5) {
+      riskScore += childPopDeclineWeight;
+      riskFactors.push(`Child population declining (${childPopTrend.toFixed(1)}%)`);
+    }
+  }
+  
+  // 3. EPA site proximity
+  if (school.nearEPA) {
+    riskScore += epaProximityWeight;
+    riskFactors.push("Near EPA brownfield site");
+  }
+  
+  // 4. Poverty rate (higher is riskier)
+  if (school.poverty_rate && school.poverty_rate > 15) {
+    const povertyFactor = Math.min((school.poverty_rate - 15) / 20, 1); // Normalize 15-35% to 0-1
+    riskScore += povertyWeight * povertyFactor;
+    riskFactors.push(`High poverty (${school.poverty_rate.toFixed(1)}%)`);
+  }
+  
+  // 5. Education level (lower bachelor's degree attainment is riskier)
+  if (school.bachelors_degree && school.bachelors_degree < 20) {
+    const educationFactor = Math.min((20 - school.bachelors_degree) / 15, 1); // Normalize 5-20% to 0-1
+    riskScore += educationWeight * educationFactor;
+    riskFactors.push(`Low education (${school.bachelors_degree.toFixed(1)}% bachelor's)`);
+  }
+  
+  // 6. Unemployment rate (higher is riskier)
+  if (school.unemployment && school.unemployment > 5) {
+    const unemploymentFactor = Math.min((school.unemployment - 5) / 10, 1); // Normalize 5-15% to 0-1
+    riskScore += unemploymentWeight * unemploymentFactor;
+    riskFactors.push(`High unemployment (${school.unemployment.toFixed(1)}%)`);
+  }
+  
+  // Normalize to 0-10 scale
+  const maxPossibleScore = enrollmentDeclineWeight + childPopDeclineWeight + epaProximityWeight + 
+                           povertyWeight + educationWeight + unemploymentWeight;
+  const normalizedRisk = maxPossibleScore > 0 ? (riskScore / maxPossibleScore) * 10 : 0;
+  
+  return {
+    ...school,
+    riskScore: Math.min(normalizedRisk, 10) || 0, // Ensure we don't get NaN
+    riskFactors
+  };
+});
+
+console.log("Schools with risk calculated:", schoolsWithRisk.length);
+console.log("Sample risk scores:", schoolsWithRisk.slice(0, 5).map(s => ({
+  name: s.address?.split(' - ')[0],
+  riskScore: s.riskScore,
+  factors: s.riskFactors
+})));
+
 // Apply filters
-const filteredSchools = schools.filter(d => {
+const filteredSchools = schoolsWithRisk.filter(d => {
   const ownershipMatch = ownershipFilter.includes(d.school_type);
   const epaMatch = 
     (epaFilter.includes("Near EPA sites") && d.nearEPA) ||
@@ -71,6 +185,14 @@ const filteredSchools = schools.filter(d => {
   
   return ownershipMatch && epaMatch;
 });
+
+console.log("Filtered schools:", filteredSchools.length);
+console.log("Sample filtered school coords:", filteredSchools.slice(0, 3).map(s => ({
+  name: s.address?.split(' - ')[0],
+  lat: s.lat,
+  lon: s.lon,
+  riskScore: s.riskScore
+})));
 ```
 
 <div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
@@ -94,6 +216,8 @@ const filteredSchools = schools.filter(d => {
 
 ```js
 // Map with pointer interaction
+console.log("Creating map with filteredSchools:", filteredSchools.length);
+
 const map = Plot.plot({
   width: 975,
   height: 700,
@@ -105,6 +229,13 @@ const map = Plot.plot({
       type: "MultiPoint",
       coordinates: filteredSchools.map(d => [d.lon, d.lat])
     }),
+  color: {
+    type: "linear",
+    domain: [0, 10],
+    range: ["#28a745", "#ffc107", "#dc3545"],
+    legend: true,
+    label: "Closure Risk Score"
+  },
   marks: [
     Plot.geo(counties, {
       fill: "#f5f5f5",
@@ -115,28 +246,57 @@ const map = Plot.plot({
       x: "lon",
       y: "lat",
       r: 5,
-      fill: "#e74c3c",
+      fill: "riskScore",
       stroke: "#fff",
       strokeWidth: 1.5,
       // Make dots respond to pointer events
       pointerEvents: "all",
       cursor: "pointer",
-      title: d => `${d.address.split(" - ")[0]}\nClick for details`
+      title: d => `${d.address.split(" - ")[0]}\nRisk Score: ${d.riskScore.toFixed(1)}/10\nClick for details`
     })
   ]
 });
 
+console.log("Map created:", map);
+console.log("Map SVG element:", map.tagName);
+console.log("Map has SVG child:", map.querySelector("svg"));
+console.log("SVG viewBox:", map.querySelector("svg")?.getAttribute("viewBox"));
+console.log("SVG width/height:", map.querySelector("svg")?.getAttribute("width"), map.querySelector("svg")?.getAttribute("height"));
+console.log("Number of circles in map:", map.querySelectorAll("circle").length);
+
 // Apply zoom with scale-invariant dot size and tooltip fix
 function zoom(chart) {
+  // Find the main map SVG (not the legend)
+  const svgs = chart.querySelectorAll("svg");
+  let mapSvg = null;
+  
+  // The map SVG will be larger than the legend SVG
+  for (const svg of svgs) {
+    const width = parseFloat(svg.getAttribute("width"));
+    if (width > 500) { // Map is 975px, legend is 240px
+      mapSvg = svg;
+      break;
+    }
+  }
+  
+  if (!mapSvg) {
+    console.error("Could not find map SVG!");
+    return chart;
+  }
+  
+  console.log("Found map SVG:", mapSvg.getAttribute("width"), "x", mapSvg.getAttribute("height"));
+  
   // creates an intermediary layer which takes the transform
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  for (const s of [...chart.children]) g.appendChild(s);
-  chart.appendChild(g);
+  for (const s of [...mapSvg.children]) g.appendChild(s);
+  mapSvg.appendChild(g);
   
   // Find all circles (school dots) and store their original radius and stroke width
   const circles = g.querySelectorAll("circle");
   const originalRadii = Array.from(circles).map(c => parseFloat(c.getAttribute("r")));
   const originalStrokes = Array.from(circles).map(c => parseFloat(c.getAttribute("stroke-width")) || 0);
+  
+  console.log("Found circles for zoom:", circles.length);
   
   // Store current transform for tooltip positioning
   let currentTransform = d3.zoomIdentity;
@@ -153,7 +313,7 @@ function zoom(chart) {
       });
     });
   
-  d3.select(chart).call(zoomBehavior);
+  d3.select(mapSvg).call(zoomBehavior);
   
   // Add tooltip handling that accounts for zoom
   const tooltip = d3.select("body").append("div")
@@ -192,6 +352,10 @@ function zoom(chart) {
 }
 
 const zoomedMap = zoom(map);
+console.log("Zoom applied to map");
+console.log("ZoomedMap element:", zoomedMap);
+console.log("ZoomedMap children count:", zoomedMap.children.length);
+console.log("ZoomedMap has SVG:", zoomedMap.querySelector("svg"));
 
 // Create detail panel container
 const detailPanel = document.createElement("div");
@@ -399,6 +563,20 @@ function renderSchoolDetails(school) {
       ${school.address.split(' - ')[1] || ''}
     </p>
     
+    <div class="detail-section" style="background: ${school.riskScore > 7 ? '#ffebee' : school.riskScore > 4 ? '#fff3e0' : '#e8f5e9'}; padding: 0.75rem; border-radius: 4px; margin-top: 1rem;">
+      <h4 style="margin: 0 0 0.5rem 0; color: ${school.riskScore > 7 ? '#c62828' : school.riskScore > 4 ? '#ef6c00' : '#2e7d32'};">
+        Closure Risk Score: ${school.riskScore.toFixed(1)}/10
+      </h4>
+      ${school.riskFactors.length > 0 ? `
+        <div style="font-size: 0.75em; color: #666;">
+          <strong>Risk Factors:</strong>
+          <ul style="margin: 0.25rem 0; padding-left: 1.25rem;">
+            ${school.riskFactors.map(f => `<li>${f}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '<p style="font-size: 0.75em; color: #666; margin: 0;">No significant risk factors identified.</p>'}
+    </div>
+    
     <div class="detail-section">
       <h4>School Profile</h4>
       <table class="detail-table">
@@ -417,6 +595,7 @@ function renderSchoolDetails(school) {
         <tr><th>Median Income</th><td>$${school.income?.toLocaleString() || "N/A"}</td></tr>
         <tr><th>Poverty Rate</th><td>${school.poverty_rate?.toFixed(1) || "N/A"}%</td></tr>
         <tr><th>Unemployment</th><td>${school.unemployment?.toFixed(1) || "N/A"}%</td></tr>
+        <tr><th>Bachelor's Degree</th><td>${school.bachelors_degree?.toFixed(1) || "N/A"}%</td></tr>
       </table>
     </div>
         
@@ -448,6 +627,9 @@ const container = document.createElement("div");
 container.style.cssText = "display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: start;";
 container.appendChild(zoomedMap);
 container.appendChild(detailPanel);
+
+console.log("Container created with children:", container.children.length);
+console.log("ZoomedMap dimensions:", zoomedMap.getBBox ? zoomedMap.getBBox() : "N/A");
 
 // Return the container to display it
 display(container);
