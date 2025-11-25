@@ -253,19 +253,19 @@ function renderSchoolDetails(school) {
     `;
   }
 
-  let lunchProgramHTML = '';
-  if (school.school_type === "Public" && school.total_frl) {
-    lunchProgramHTML = `
-      <div class="detail-section">
-        <h4>Lunch Program</h4>
-        <table class="detail-table">
-          <tr><th>Free/Reduced</th><td>${school.total_frl.toLocaleString()}</td></tr>
-          <tr><th>FRL Rate</th><td>${school.enrollment ? ((school.total_frl / school.enrollment) * 100).toFixed(1) : "N/A"}%</td></tr>
-          <tr><th>Teachers (FTE)</th><td>${school.fte || "N/A"}</td></tr>
-        </table>
-      </div>
-    `;
-  }
+  // let lunchProgramHTML = '';
+  // if (school.school_type === "Public" && school.total_frl) {
+  //   lunchProgramHTML = `
+  //     <div class="detail-section">
+  //       <h4>Lunch Program</h4>
+  //       <table class="detail-table">
+  //         <tr><th>Free/Reduced</th><td>${school.total_frl.toLocaleString()}</td></tr>
+  //         <tr><th>FRL Rate</th><td>${school.enrollment ? ((school.total_frl / school.enrollment) * 100).toFixed(1) : "N/A"}%</td></tr>
+  //         <tr><th>Teachers (FTE)</th><td>${school.fte || "N/A"}</td></tr>
+  //       </table>
+  //     </div>
+  //   `;
+  // }
 
   // Create combined trend chart
   let trendChartHTML = '';
@@ -419,9 +419,7 @@ function renderSchoolDetails(school) {
         <tr><th>Unemployment</th><td>${school.unemployment?.toFixed(1) || "N/A"}%</td></tr>
       </table>
     </div>
-    
-    ${lunchProgramHTML}
-    
+        
     ${trendChartHTML}
     
     <a href="/census" style="display: block; margin-top: 1rem; padding: 0.5rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600; font-size: 0.85rem;">
@@ -429,6 +427,7 @@ function renderSchoolDetails(school) {
     </a>
   `;
 }
+//    ${lunchProgramHTML}
 
 // Listen to Plot's pointer events on the SVG
 zoomedMap.addEventListener("click", (event) => {
