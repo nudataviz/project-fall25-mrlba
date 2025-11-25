@@ -203,9 +203,84 @@ function renderSchoolDetails(school) {
     `;
   }
 
-  // Create enrollment trend chart
-  let enrollmentChartHTML = '';
-  if (enrollmentData.length > 1) {
+  // Create combined trend chart
+  let trendChartHTML = '';
+  if (enrollmentData.length > 1 && tractData.length > 1) {
+    // Normalize both datasets to percentages (base year = 100)
+    const enrollmentNormalized = enrollmentData.map((d, i) => ({
+      year: d.year,
+      value: (d.enrollment / enrollmentData[0].enrollment) * 100,
+      series: "Enrollment"
+    }));
+    
+    const popNormalized = tractData.map((d, i) => ({
+      year: d.year,
+      value: (d.pop_under_5 / tractData[0].pop_under_5) * 100,
+      series: "Children <5"
+    }));
+    
+    const combinedData = [...enrollmentNormalized, ...popNormalized];
+    
+    // Determine if converging or diverging
+    const enrollmentFirst = enrollmentNormalized[0].value;
+    const enrollmentLast = enrollmentNormalized[enrollmentNormalized.length - 1].value;
+    const popFirst = popNormalized[0].value;
+    const popLast = popNormalized[popNormalized.length - 1].value;
+    
+    // Calculate gap in percentage points (not ratio to avoid division by zero)
+    const initialGap = Math.abs(enrollmentFirst - popFirst);
+    const finalGap = Math.abs(enrollmentLast - popLast);
+    const isConverging = finalGap < initialGap;
+    const gapChange = (finalGap - initialGap).toFixed(1); // Absolute change in percentage points
+    
+    // Determine trend direction
+    const enrollmentTrend = enrollmentLast > enrollmentFirst ? "Increasing" : "Decreasing";
+    const popTrend = popLast > popFirst ? "Increasing" : "Decreasing";
+    
+    const chart = Plot.plot({
+      width: 280,
+      height: 150,
+      marginTop: 30,
+      marginRight: 60,
+      marginBottom: 30,
+      marginLeft: 40,
+      x: {label: null, tickFormat: d => d.toString()},
+      y: {label: "Index (base year = 100)", grid: true},
+      color: {
+        domain: ["Enrollment", "Children <5"],
+        range: ["#007bff", "#28a745"],
+        legend: true
+      },
+      marks: [
+        Plot.lineY(combinedData, {x: "year", y: "value", stroke: "series", strokeWidth: 2}),
+        Plot.dot(combinedData, {x: "year", y: "value", fill: "series", r: 3}),
+        Plot.linearRegressionY(enrollmentNormalized, {x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.5, strokeWidth: 1.5, strokeDasharray: "4,4"}),
+        Plot.linearRegressionY(popNormalized, {x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.5, strokeWidth: 1.5, strokeDasharray: "4,4"}),
+        Plot.ruleY([100], {stroke: "#ccc", strokeDasharray: "4,4"})
+      ]
+    });
+    
+    const trendIcon = isConverging ? "↔️" : "↕️";
+    const trendText = isConverging ? "Converging" : "Diverging";
+    const trendColor = isConverging ? "#28a745" : "#dc3545";
+    
+    trendChartHTML = `
+      <div class="detail-section">
+        <h4>
+          Enrollment vs. Child Population 
+          <span style="color: ${trendColor}; font-size: 0.9em;">${trendIcon} ${trendText}</span>
+        </h4>
+        <div style="font-size: 0.7em; color: #666; margin-bottom: 0.5rem;">
+          <span style="color: #007bff;">📈 Enrollment: ${enrollmentTrend}</span> (${enrollTrend !== null ? `${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%` : 'N/A'}) | 
+          <span style="color: #28a745;">📈 Children <5: ${popTrend}</span> (${childPopTrend !== null ? `${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%` : 'N/A'})
+        </div>
+        <div style="font-size: 0.65em; color: #888; margin-bottom: 0.5rem;">
+          Gap ${Math.abs(parseFloat(gapChange)) < 0.1 ? 'stable' : (parseFloat(gapChange) < 0 ? 'narrowed' : 'widened')} ${Math.abs(gapChange)} pts
+        </div>
+        ${chart.outerHTML}
+      </div>
+    `;
+  } else if (enrollmentData.length > 1) {
     const chart = Plot.plot({
       width: 280,
       height: 120,
@@ -221,17 +296,13 @@ function renderSchoolDetails(school) {
         Plot.ruleY([0])
       ]
     });
-    enrollmentChartHTML = `
+    trendChartHTML = `
       <div class="detail-section">
         <h4>Enrollment Trend ${enrollTrend !== null ? `(${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%)` : ''}</h4>
         ${chart.outerHTML}
       </div>
     `;
-  }
-
-  // Create child population trend chart
-  let childPopChartHTML = '';
-  if (tractData.length > 1) {
+  } else if (tractData.length > 1) {
     const chart = Plot.plot({
       width: 280,
       height: 120,
@@ -247,7 +318,7 @@ function renderSchoolDetails(school) {
         Plot.ruleY([0])
       ]
     });
-    childPopChartHTML = `
+    trendChartHTML = `
       <div class="detail-section">
         <h4>Area Children Under 5 ${childPopTrend !== null ? `(${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%)` : ''}</h4>
         ${chart.outerHTML}
@@ -286,9 +357,7 @@ function renderSchoolDetails(school) {
     
     ${lunchProgramHTML}
     
-    ${enrollmentChartHTML}
-    
-    ${childPopChartHTML}
+    ${trendChartHTML}
     
     <a href="/census" style="display: block; margin-top: 1rem; padding: 0.5rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600; font-size: 0.85rem;">
       View Complete Analysis →
