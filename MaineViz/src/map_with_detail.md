@@ -254,8 +254,9 @@ function renderSchoolDetails(school) {
       marks: [
         Plot.lineY(combinedData, {x: "year", y: "value", stroke: "series", strokeWidth: 2}),
         Plot.dot(combinedData, {x: "year", y: "value", fill: "series", r: 3}),
-        Plot.linearRegressionY(enrollmentNormalized, {x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.5, strokeWidth: 1.5, strokeDasharray: "4,4"}),
-        Plot.linearRegressionY(popNormalized, {x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.5, strokeWidth: 1.5, strokeDasharray: "4,4"}),
+        // Simple trend lines (first to last point)
+        Plot.line([enrollmentNormalized[0], enrollmentNormalized[enrollmentNormalized.length - 1]], {x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5"}),
+        Plot.line([popNormalized[0], popNormalized[popNormalized.length - 1]], {x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5"}),
         Plot.ruleY([100], {stroke: "#ccc", strokeDasharray: "4,4"})
       ]
     });
