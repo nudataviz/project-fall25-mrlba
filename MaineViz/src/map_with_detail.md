@@ -119,15 +119,78 @@ const map = Plot.plot({
       strokeWidth: 1.5,
       // Make dots respond to pointer events
       pointerEvents: "all",
-      cursor: "pointer"
-    }),
-    Plot.tip(filteredSchools, Plot.pointer({
-      x: "lon",
-      y: "lat",
+      cursor: "pointer",
       title: d => `${d.address.split(" - ")[0]}\nClick for details`
-    }))
+    })
   ]
 });
+
+// Apply zoom with scale-invariant dot size and tooltip fix
+function zoom(chart) {
+  // creates an intermediary layer which takes the transform
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  for (const s of [...chart.children]) g.appendChild(s);
+  chart.appendChild(g);
+  
+  // Find all circles (school dots) and store their original radius and stroke width
+  const circles = g.querySelectorAll("circle");
+  const originalRadii = Array.from(circles).map(c => parseFloat(c.getAttribute("r")));
+  const originalStrokes = Array.from(circles).map(c => parseFloat(c.getAttribute("stroke-width")) || 0);
+  
+  // Store current transform for tooltip positioning
+  let currentTransform = d3.zoomIdentity;
+  
+  const zoomBehavior = d3
+    .zoom()
+    .on("zoom", ({ transform }) => {
+      currentTransform = transform;
+      g.setAttribute("transform", transform);
+      // Scale down both radius and stroke width to keep them constant visual size
+      circles.forEach((circle, i) => {
+        circle.setAttribute("r", originalRadii[i] / transform.k);
+        circle.setAttribute("stroke-width", originalStrokes[i] / transform.k);
+      });
+    });
+  
+  d3.select(chart).call(zoomBehavior);
+  
+  // Add tooltip handling that accounts for zoom
+  const tooltip = d3.select("body").append("div")
+    .style("position", "absolute")
+    .style("background", "rgba(0, 0, 0, 0.8)")
+    .style("color", "white")
+    .style("padding", "8px 12px")
+    .style("border-radius", "4px")
+    .style("font-size", "14px")
+    .style("pointer-events", "none")
+    .style("opacity", 0)
+    .style("z-index", 1000);
+  
+  circles.forEach(circle => {
+    circle.addEventListener("mouseenter", (e) => {
+      const title = circle.querySelector("title")?.textContent || circle.getAttribute("aria-label");
+      if (title) {
+        tooltip
+          .style("opacity", 1)
+          .html(title.replace(/\n/g, "<br>"));
+      }
+    });
+    
+    circle.addEventListener("mousemove", (e) => {
+      tooltip
+        .style("left", (e.pageX + 10) + "px")
+        .style("top", (e.pageY - 28) + "px");
+    });
+    
+    circle.addEventListener("mouseleave", () => {
+      tooltip.style("opacity", 0);
+    });
+  });
+  
+  return chart;
+}
+
+const zoomedMap = zoom(map);
 
 // Create detail panel container
 const detailPanel = document.createElement("div");
@@ -367,9 +430,9 @@ function renderSchoolDetails(school) {
 }
 
 // Listen to Plot's pointer events on the SVG
-map.addEventListener("click", (event) => {
+zoomedMap.addEventListener("click", (event) => {
   // Find which school dot was clicked by checking the circles
-  const circles = map.querySelectorAll("circle");
+  const circles = zoomedMap.querySelectorAll("circle");
   const clickedCircle = event.target;
   
   if (clickedCircle.tagName === "circle") {
@@ -383,7 +446,7 @@ map.addEventListener("click", (event) => {
 // Create container with map and detail panel side by side
 const container = document.createElement("div");
 container.style.cssText = "display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: start;";
-container.appendChild(map);
+container.appendChild(zoomedMap);
 container.appendChild(detailPanel);
 
 // Return the container to display it
