@@ -37,19 +37,53 @@ function formatStatus(status) {
   return statuses[status] || status || "N/A";
 }
 
+// Determine school level from grade range
+function determineSchoolLevel(gradeLow, gradeHigh) {
+  // Convert grade codes to numbers
+  const gradeMap = {
+    "PK": -1, "KG": 0, "K": 0,
+    "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
+    "6": 6, "7": 7, "8": 8, 
+    "9": 9, "10": 10, "11": 11, "12": 12
+  };
+  
+  const low = gradeMap[gradeLow] ?? 0;
+  const high = gradeMap[gradeHigh] ?? 12;
+  
+  // Elementary: PreK-5 or K-6
+  if (high <= 6 && low <= 0) return "Elementary";
+  
+  // Middle: typically 6-8 or 7-8
+  if (low >= 5 && high <= 8) return "Middle";
+  
+  // High: typically 9-12
+  if (low >= 9 && high <= 12) return "High";
+  
+  // Multi-level schools
+  if (low <= 0 && high >= 9) return "Multi-Level";
+  
+  return "Other";
+}
+
 // Prepare schools with EPA proximity
 const schools = demographics
   .filter(d => d.lat && d.lon && d.address)
   .map(school => ({
     ...school,
-    nearEPA: epaSites.some(site => distance(school.lat, school.lon, site.lat, site.lon) < 2)
+    nearEPA: epaSites.some(site => distance(school.lat, school.lon, site.lat, site.lon) < 2),
+    schoolLevel: determineSchoolLevel(school.grade_low, school.grade_high)
   }));
 ```
 
 ```js
 import * as Inputs from "npm:@observablehq/inputs";
 
-// Risk factor weight controls
+// ============================================================================
+// RISK ALGORITHM WEIGHT CONTROLS
+// ============================================================================
+// These range sliders allow users to configure the importance of each risk 
+// factor in the school closure risk algorithm. Values range from 0-10.
+
 const enrollmentDeclineWeight = view(Inputs.range([0, 10], {
   label: "Enrollment Decline Weight",
   step: 0.5,
@@ -86,7 +120,16 @@ const unemploymentWeight = view(Inputs.range([0, 10], {
   value: 2
 }));
 
-// Filters
+// ============================================================================
+// FILTER CONTROLS
+// ============================================================================
+// Checkboxes to filter schools by type and EPA site proximity
+
+const schoolLevelFilter = view(Inputs.checkbox(
+  ["Elementary", "Middle", "High", "Multi-Level", "Other"],
+  {label: "School Level", value: ["Elementary", "Middle", "High", "Multi-Level", "Other"]}
+));
+
 const ownershipFilter = view(Inputs.checkbox(
   ["Public", "Private"],
   {label: "School Type", value: ["Public", "Private"]}
@@ -99,7 +142,18 @@ const epaFilter = view(Inputs.checkbox(
 ```
 
 ```js
-// Calculate risk scores for each school
+// ============================================================================
+// RISK SCORE CALCULATION
+// ============================================================================
+// Calculate closure risk scores for each school based on weighted factors:
+// - Enrollment decline (>10% decline triggers factor)
+// - Child population decline in census tract (>5% decline triggers factor)
+// - EPA brownfield site proximity (within 2 miles)
+// - Poverty rate (normalized from 15-35%)
+// - Low education attainment (normalized from 5-20% bachelor's degree)
+// - Unemployment rate (normalized from 5-15%)
+// Final score is normalized to 0-10 scale
+
 console.log("Total schools before risk calculation:", schools.length);
 
 const schoolsWithRisk = schools.map(school => {
@@ -176,14 +230,19 @@ console.log("Sample risk scores:", schoolsWithRisk.slice(0, 5).map(s => ({
   factors: s.riskFactors
 })));
 
-// Apply filters
+// ============================================================================
+// APPLY FILTERS
+// ============================================================================
+// Filter schools based on user-selected school level, school type, and EPA proximity
+
 const filteredSchools = schoolsWithRisk.filter(d => {
+  const levelMatch = schoolLevelFilter.includes(d.schoolLevel);
   const ownershipMatch = ownershipFilter.includes(d.school_type);
   const epaMatch = 
     (epaFilter.includes("Near EPA sites") && d.nearEPA) ||
     (epaFilter.includes("Not near EPA sites") && !d.nearEPA);
   
-  return ownershipMatch && epaMatch;
+  return levelMatch && ownershipMatch && epaMatch;
 });
 
 console.log("Filtered schools:", filteredSchools.length);
@@ -195,32 +254,22 @@ console.log("Sample filtered school coords:", filteredSchools.slice(0, 3).map(s 
 })));
 ```
 
-<div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Schools Shown</p>
-  </div>
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.school_type === 'Public').length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Public Schools</p>
-  </div>
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.school_type === 'Private').length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Private Schools</p>
-  </div>
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.nearEPA).length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Near EPA Sites</p>
-  </div>
-</div>
-
 ```js
+// ============================================================================
+// INTERACTIVE MAP
+// ============================================================================
+// Create Observable Plot map with:
+// - Maine county boundaries
+// - School locations as dots colored by risk score (green=low, yellow=medium, red=high)
+// - Custom d3.geoAlbers projection rotated 15° clockwise
+// - Color legend showing risk score scale
+
 // Map with pointer interaction
 console.log("Creating map with filteredSchools:", filteredSchools.length);
 
 const map = Plot.plot({
-  width: 975,
-  height: 700,
+  width: 700,
+  height: 650,
   projection: ({width, height}) => d3.geoAlbers()
     .rotate([75, 0])
     .center([0, 45])
@@ -251,8 +300,7 @@ const map = Plot.plot({
       strokeWidth: 1.5,
       // Make dots respond to pointer events
       pointerEvents: "all",
-      cursor: "pointer",
-      title: d => `${d.address.split(" - ")[0]}\nRisk Score: ${d.riskScore.toFixed(1)}/10\nClick for details`
+      cursor: "pointer"
     })
   ]
 });
@@ -264,7 +312,12 @@ console.log("SVG viewBox:", map.querySelector("svg")?.getAttribute("viewBox"));
 console.log("SVG width/height:", map.querySelector("svg")?.getAttribute("width"), map.querySelector("svg")?.getAttribute("height"));
 console.log("Number of circles in map:", map.querySelectorAll("circle").length);
 
-// Apply zoom with scale-invariant dot size and tooltip fix
+// ============================================================================
+// ZOOM FUNCTIONALITY
+// ============================================================================
+// Apply d3.zoom to the map SVG with scale-invariant dot sizing
+// (dots maintain constant visual size as user zooms in/out)
+
 function zoom(chart) {
   // Find the main map SVG (not the legend)
   const svgs = chart.querySelectorAll("svg");
@@ -327,13 +380,14 @@ function zoom(chart) {
     .style("opacity", 0)
     .style("z-index", 1000);
   
-  circles.forEach(circle => {
+  circles.forEach((circle, i) => {
     circle.addEventListener("mouseenter", (e) => {
-      const title = circle.querySelector("title")?.textContent || circle.getAttribute("aria-label");
-      if (title) {
+      const school = filteredSchools[i];
+      if (school) {
+        const tooltipText = `${school.address.split(" - ")[0]}<br>Risk Score: ${school.riskScore.toFixed(1)}/10<br>Click for details`;
         tooltip
           .style("opacity", 1)
-          .html(title.replace(/\n/g, "<br>"));
+          .html(tooltipText);
       }
     });
     
@@ -357,20 +411,38 @@ console.log("ZoomedMap element:", zoomedMap);
 console.log("ZoomedMap children count:", zoomedMap.children.length);
 console.log("ZoomedMap has SVG:", zoomedMap.querySelector("svg"));
 
+// ============================================================================
+// DETAIL PANEL
+// ============================================================================
+// Create sidebar panel that displays detailed information when a school is clicked
+// Includes: risk score, school profile, EPA sites, demographics, and trend charts
+
 // Create detail panel container
 const detailPanel = document.createElement("div");
 detailPanel.id = "detail-panel";
 detailPanel.className = "detail-panel";
+detailPanel.style.maxHeight = "650px";
+detailPanel.style.overflowY = "auto";
 detailPanel.innerHTML = `
-  <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+  <div style="display: flex; align-items: center; justify-content: center; min-height: 400px;">
     <div style="text-align: center; color: #999;">
-      <p style="font-size: 3rem; margin: 0;">📍</p>
-      <p>Click on a school to view details</p>
+      <p style="font-size: 2.5rem; margin: 0;">📍</p>
+      <p style="font-size: 0.85rem;">Click on a school to view details</p>
     </div>
   </div>
 `;
 
-// Function to render school details
+// ============================================================================
+// RENDER SCHOOL DETAILS FUNCTION
+// ============================================================================
+// Populates the detail panel with comprehensive school information including:
+// - School name and address
+// - Risk score with color-coded background and contributing factors
+// - School profile (type, status, enrollment, grades)
+// - Nearby EPA brownfield sites (if any)
+// - Census tract demographics
+// - Time series charts comparing enrollment and child population trends
+
 function renderSchoolDetails(school) {
   const nearbySites = epaSites
     .map(site => ({
@@ -403,15 +475,14 @@ function renderSchoolDetails(school) {
   let epaSitesHTML = '';
   if (nearbySites.length > 0) {
     const sitesListHTML = nearbySites.map(site => `
-      <div style="font-size: 0.85em; margin-top: 0.5rem;">
-        ${site.site_name}<br>
-        <span style="color: #666;">${site.status} • ${site.distance.toFixed(2)} mi</span>
+      <div style="font-size: 0.65em; margin-top: 0.15rem; line-height: 1.3;">
+        ${site.site_name} <span style="color: #888;">(${site.distance.toFixed(1)} mi)</span>
       </div>
     `).join('');
     
     epaSitesHTML = `
-      <div style="background: #fff3cd; padding: 0.75rem; border-radius: 4px; border-left: 4px solid #dc3545; margin-top: 1rem;">
-        <strong>⚠️ ${nearbySites.length} EPA Site${nearbySites.length > 1 ? 's' : ''}</strong>
+      <div style="background: #fff3cd; padding: 0.5rem; border-radius: 4px; border-left: 3px solid #dc3545; margin-top: 0.5rem;">
+        <strong style="font-size: 0.7rem;">⚠️ ${nearbySites.length} EPA Site${nearbySites.length > 1 ? 's' : ''}</strong>
         ${sitesListHTML}
       </div>
     `;
@@ -466,14 +537,14 @@ function renderSchoolDetails(school) {
     const popTrend = popLast > popFirst ? "Increasing" : "Decreasing";
     
     const chart = Plot.plot({
-      width: 280,
-      height: 150,
-      marginTop: 30,
-      marginRight: 60,
-      marginBottom: 30,
-      marginLeft: 40,
+      width: 260,
+      height: 130,
+      marginTop: 25,
+      marginRight: 50,
+      marginBottom: 25,
+      marginLeft: 35,
       x: {label: null, tickFormat: d => d.toString()},
-      y: {label: "Index (base year = 100)", grid: true},
+      y: {label: "Index (base year = 100)", grid: true, tickSize: 3},
       color: {
         domain: ["Enrollment", "Children <5"],
         range: ["#007bff", "#28a745"],
@@ -481,7 +552,7 @@ function renderSchoolDetails(school) {
       },
       marks: [
         Plot.lineY(combinedData, {x: "year", y: "value", stroke: "series", strokeWidth: 2}),
-        Plot.dot(combinedData, {x: "year", y: "value", fill: "series", r: 3}),
+        Plot.dot(combinedData, {x: "year", y: "value", fill: "series", r: 2.5}),
         // Simple trend lines (first to last point)
         Plot.line([enrollmentNormalized[0], enrollmentNormalized[enrollmentNormalized.length - 1]], {x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5"}),
         Plot.line([popNormalized[0], popNormalized[popNormalized.length - 1]], {x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5"}),
@@ -511,17 +582,17 @@ function renderSchoolDetails(school) {
     `;
   } else if (enrollmentData.length > 1) {
     const chart = Plot.plot({
-      width: 280,
-      height: 120,
-      marginTop: 20,
+      width: 260,
+      height: 100,
+      marginTop: 15,
       marginRight: 10,
-      marginBottom: 30,
-      marginLeft: 40,
+      marginBottom: 25,
+      marginLeft: 35,
       x: {label: null, tickFormat: d => d.toString()},
-      y: {label: "Students", grid: true},
+      y: {label: "Students", grid: true, tickSize: 3},
       marks: [
         Plot.lineY(enrollmentData, {x: "year", y: "enrollment", stroke: "#007bff", strokeWidth: 2}),
-        Plot.dot(enrollmentData, {x: "year", y: "enrollment", fill: "#007bff", r: 3}),
+        Plot.dot(enrollmentData, {x: "year", y: "enrollment", fill: "#007bff", r: 2.5}),
         Plot.ruleY([0])
       ]
     });
@@ -533,17 +604,17 @@ function renderSchoolDetails(school) {
     `;
   } else if (tractData.length > 1) {
     const chart = Plot.plot({
-      width: 280,
-      height: 120,
-      marginTop: 20,
+      width: 260,
+      height: 100,
+      marginTop: 15,
       marginRight: 10,
-      marginBottom: 30,
-      marginLeft: 40,
+      marginBottom: 25,
+      marginLeft: 35,
       x: {label: null, tickFormat: d => d.toString()},
-      y: {label: "Children <5", grid: true},
+      y: {label: "Children <5", grid: true, tickSize: 3},
       marks: [
         Plot.lineY(tractData, {x: "year", y: "pop_under_5", stroke: "#28a745", strokeWidth: 2}),
-        Plot.dot(tractData, {x: "year", y: "pop_under_5", fill: "#28a745", r: 3}),
+        Plot.dot(tractData, {x: "year", y: "pop_under_5", fill: "#28a745", r: 2.5}),
         Plot.ruleY([0])
       ]
     });
@@ -556,29 +627,35 @@ function renderSchoolDetails(school) {
   }
 
   detailPanel.innerHTML = `
-    <h3 style="margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem; font-size: 0.95rem;">
+    <h3 style="margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 0.3rem; font-size: 0.8rem;">
       ${school.address.split(' - ')[0]}
     </h3>
-    <p style="font-size: 0.75em; color: #666; margin-top: 0.25rem;">
+    <p style="font-size: 0.65em; color: #666; margin: 0.15rem 0 0.5rem 0;">
       ${school.address.split(' - ')[1] || ''}
     </p>
     
-    <div class="detail-section" style="background: ${school.riskScore > 7 ? '#ffebee' : school.riskScore > 4 ? '#fff3e0' : '#e8f5e9'}; padding: 0.75rem; border-radius: 4px; margin-top: 1rem;">
-      <h4 style="margin: 0 0 0.5rem 0; color: ${school.riskScore > 7 ? '#c62828' : school.riskScore > 4 ? '#ef6c00' : '#2e7d32'};">
+    <div class="detail-section" style="background: ${school.riskScore > 7 ? '#ffebee' : school.riskScore > 4 ? '#fff3e0' : '#e8f5e9'}; padding: 0.5rem; border-radius: 4px; margin-top: 0.3rem;">
+      <h4 style="margin: 0 0 0.3rem 0; color: ${school.riskScore > 7 ? '#c62828' : school.riskScore > 4 ? '#ef6c00' : '#2e7d32'}; font-size: 0.7rem;">
         Closure Risk Score: ${school.riskScore.toFixed(1)}/10
       </h4>
       ${school.riskFactors.length > 0 ? `
-        <div style="font-size: 0.75em; color: #666;">
+        <div style="font-size: 0.65em; color: #666;">
           <strong>Risk Factors:</strong>
-          <ul style="margin: 0.25rem 0; padding-left: 1.25rem;">
-            ${school.riskFactors.map(f => `<li>${f}</li>`).join('')}
+          <ul style="margin: 0.15rem 0; padding-left: 1rem; line-height: 1.3;">
+            ${school.riskFactors.map(f => `<li style="margin-bottom: 0.05rem;">${f}</li>`).join('')}
           </ul>
         </div>
-      ` : '<p style="font-size: 0.75em; color: #666; margin: 0;">No significant risk factors identified.</p>'}
+      ` : '<p style="font-size: 0.65em; color: #666; margin: 0;">No significant risk factors identified.</p>'}
     </div>
+
+    ${trendChartHTML}
     
-    <div class="detail-section">
-      <h4>School Profile</h4>
+    <a href="/census" style="display: block; margin-top: 0.6rem; padding: 0.35rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600; font-size: 0.7rem;">
+      View Complete Analysis →
+    </a>    
+    
+    <div class="detail-section" style="margin-top: 0.4rem; padding-top: 0.3rem;">
+      <h4 style="margin-bottom: 0.3rem;">School Profile</h4>
       <table class="detail-table">
         <tr><th>Type</th><td>${school.school_type}</td></tr>
         <tr><th>Status</th><td>${formatStatus(school.status)}</td></tr>
@@ -589,8 +666,8 @@ function renderSchoolDetails(school) {
     
     ${epaSitesHTML}
     
-    <div class="detail-section">
-      <h4>Demographics</h4>
+    <div class="detail-section" style="margin-top: 0.4rem; padding-top: 0.3rem;">
+      <h4 style="margin-bottom: 0.3rem;">Demographics</h4>
       <table class="detail-table">
         <tr><th>Median Income</th><td>$${school.income?.toLocaleString() || "N/A"}</td></tr>
         <tr><th>Poverty Rate</th><td>${school.poverty_rate?.toFixed(1) || "N/A"}%</td></tr>
@@ -598,15 +675,14 @@ function renderSchoolDetails(school) {
         <tr><th>Bachelor's Degree</th><td>${school.bachelors_degree?.toFixed(1) || "N/A"}%</td></tr>
       </table>
     </div>
-        
-    ${trendChartHTML}
-    
-    <a href="/census" style="display: block; margin-top: 1rem; padding: 0.5rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600; font-size: 0.85rem;">
-      View Complete Analysis →
-    </a>
   `;
 }
 //    ${lunchProgramHTML}
+
+// ============================================================================
+// CLICK EVENT HANDLER
+// ============================================================================
+// Listen for clicks on school dots to display details in the sidebar panel
 
 // Listen to Plot's pointer events on the SVG
 zoomedMap.addEventListener("click", (event) => {
@@ -622,9 +698,15 @@ zoomedMap.addEventListener("click", (event) => {
   }
 });
 
+// ============================================================================
+// LAYOUT CONTAINER
+// ============================================================================
+// Create grid layout with map on left and detail panel on right
+// Optimized for 1024px laptop screens (700px map + 280px panel + gap)
+
 // Create container with map and detail panel side by side
 const container = document.createElement("div");
-container.style.cssText = "display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: start;";
+container.style.cssText = "display: grid; grid-template-columns: 700px 280px; gap: 1.5rem; align-items: start; max-width: 1024px;";
 container.appendChild(zoomedMap);
 container.appendChild(detailPanel);
 
@@ -635,18 +717,43 @@ console.log("ZoomedMap dimensions:", zoomedMap.getBBox ? zoomedMap.getBBox() : "
 display(container);
 ```
 
+
+<!-- ============================================================================ -->
+<!-- SUMMARY TILES -->
+<!-- ============================================================================ -->
+<!-- Display key statistics about filtered schools in a 4-column grid -->
+
+<div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Schools Shown</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.schoolLevel === 'Elementary').length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Elementary</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.schoolLevel === 'Middle').length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">Middle Schools</p>
+  </div>
+  <div class="card">
+    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.schoolLevel === 'High').length}</h2>
+    <p style="color: #666; margin: 0.5rem 0 0 0;">High Schools</p>
+  </div>
+</div>
+
 <style>
 .detail-panel {
   background: white;
   border: 1px solid #ddd;
   border-radius: 8px;
-  padding: 1rem;
+  padding: 0.65rem;
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 .detail-section {
-  margin-top: 0.75rem;
-  padding-top: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.35rem;
   border-top: 1px solid #f0f0f0;
 }
 
@@ -656,29 +763,30 @@ display(container);
 }
 
 .detail-section h4 {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   color: #555;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.35rem 0;
   font-weight: 600;
 }
 
 .detail-table {
   width: 100%;
-  font-size: 0.75rem;
+  font-size: 0.65rem;
+  line-height: 1.3;
 }
 
 .detail-table th {
   text-align: left;
   color: #666;
   font-weight: 500;
-  padding: 0.25rem 0;
+  padding: 0.15rem 0;
   width: 55%;
 }
 
 .detail-table td {
   text-align: right;
   font-weight: 600;
-  padding: 0.25rem 0;
+  padding: 0.15rem 0;
 }
 
 .detail-table tr:not(:last-child) {
