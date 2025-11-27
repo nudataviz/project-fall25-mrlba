@@ -420,7 +420,11 @@ detailPanel.id = "detail-panel";
 detailPanel.className = "detail-panel";
 detailPanel.style.maxHeight = "650px";
 detailPanel.style.overflowY = "auto";
-detailPanel.innerHTML = `
+
+// Create a content wrapper inside the detail panel
+const detailContent = document.createElement("div");
+detailContent.id = "detail-content";
+detailContent.innerHTML = `
   <div style="display: flex; align-items: center; justify-content: center; min-height: 400px;">
     <div style="text-align: center; color: #999;">
       <p style="font-size: 2.5rem; margin: 0;">📍</p>
@@ -428,6 +432,27 @@ detailPanel.innerHTML = `
     </div>
   </div>
 `;
+detailPanel.appendChild(detailContent);
+
+// Add close button to detail panel
+const closeButton = document.createElement("button");
+closeButton.innerHTML = "✕";
+closeButton.style.cssText = "position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(255,255,255,0.95); border: 1px solid #ddd; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 1.2rem; line-height: 1; color: #666; transition: all 0.2s; z-index: 10; display: flex; align-items: center; justify-content: center;";
+closeButton.onmouseover = () => {
+  closeButton.style.background = "#f5f5f5";
+  closeButton.style.color = "#333";
+  closeButton.style.borderColor = "#999";
+};
+closeButton.onmouseout = () => {
+  closeButton.style.background = "rgba(255,255,255,0.95)";
+  closeButton.style.color = "#666";
+  closeButton.style.borderColor = "#ddd";
+};
+closeButton.onclick = (e) => {
+  e.stopPropagation();
+  detailPanel.style.right = "calc(-280px - 2rem)"; // Slide completely off-screen
+};
+detailPanel.appendChild(closeButton);
 
 // ============================================================================
 // RENDER SCHOOL DETAILS FUNCTION
@@ -623,7 +648,9 @@ function renderSchoolDetails(school) {
     `;
   }
 
-  detailPanel.innerHTML = `
+  // Update the content wrapper (not the whole panel, to preserve the close button)
+  const detailContent = detailPanel.querySelector('#detail-content');
+  detailContent.innerHTML = `
     <h3 style="margin-top: 0; color: #333; border-bottom: 2px solid #007bff; padding-bottom: 0.3rem; font-size: 0.8rem;">
       ${school.address.split(' - ')[0]}
     </h3>
@@ -679,7 +706,7 @@ function renderSchoolDetails(school) {
 // ============================================================================
 // CLICK EVENT HANDLER
 // ============================================================================
-// Listen for clicks on school dots to display details in the sidebar panel
+// Listen for clicks on school dots to display details and slide in the panel
 
 // Listen to Plot's pointer events on the SVG
 zoomedMap.addEventListener("click", (event) => {
@@ -691,6 +718,8 @@ zoomedMap.addEventListener("click", (event) => {
     const index = Array.from(circles).indexOf(clickedCircle);
     if (index >= 0 && index < filteredSchools.length) {
       renderSchoolDetails(filteredSchools[index]);
+      // Slide in the detail panel
+      detailPanel.style.right = "1rem";
     }
   }
 });
@@ -698,20 +727,44 @@ zoomedMap.addEventListener("click", (event) => {
 // ============================================================================
 // LAYOUT CONTAINER
 // ============================================================================
-// Create grid layout with map on left and detail panel on right
-// Optimized for 1024px laptop screens (700px map + 280px panel + gap)
+// Create overlay layout with detail panel positioned on top of the map
+// The panel starts hidden off-screen and slides in when a school is clicked
 
-// Create container with map and detail panel side by side
-const container = document.createElement("div");
-container.style.cssText = "display: grid; grid-template-columns: 700px 280px; gap: 1.5rem; align-items: start; max-width: 1024px;";
-container.appendChild(zoomedMap);
-container.appendChild(detailPanel);
+// Create outer wrapper that allows panel to extend beyond map
+const outerWrapper = document.createElement("div");
+outerWrapper.style.cssText = "position: relative; width: 706px; min-height: 656px;"; // Increased to accommodate border (700 + 6px for 3px borders on each side)
 
-console.log("Container created with children:", container.children.length);
+// Create inner container for the map with border
+const mapContainer = document.createElement("div");
+mapContainer.style.cssText = "position: relative; width: 700px; height: 650px; border: 3px solid #007bff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;";
+mapContainer.appendChild(zoomedMap);
+
+// Add map container to outer wrapper
+outerWrapper.appendChild(mapContainer);
+
+// Style detail panel as an overlay that slides in from the right
+detailPanel.style.position = "absolute";
+detailPanel.style.top = "1rem";
+detailPanel.style.width = "280px";
+detailPanel.style.maxHeight = "628px"; // 650px - 2rem for top margin
+detailPanel.style.zIndex = "1000";
+detailPanel.style.boxShadow = "0 4px 12px rgba(0,0,0,0.3)";
+detailPanel.style.transition = "right 0.3s ease-out"; // Animate the right position instead
+detailPanel.style.right = "calc(-280px - 2rem)"; // Start completely hidden off-screen (panel width + margins)
+
+// Add panel to outer wrapper (not map container)
+outerWrapper.appendChild(detailPanel);
+
+// Add overflow hidden to a wrapper div to hide the panel when off-screen
+const displayWrapper = document.createElement("div");
+displayWrapper.style.cssText = "overflow: hidden; width: 706px;";
+displayWrapper.appendChild(outerWrapper);
+
+console.log("Container created with children:", outerWrapper.children.length);
 console.log("ZoomedMap dimensions:", zoomedMap.getBBox ? zoomedMap.getBBox() : "N/A");
 
-// Return the container to display it
-display(container);
+// Return the display wrapper to display it
+display(displayWrapper);
 ```
 
 
