@@ -600,11 +600,8 @@ function renderSchoolDetails(school) {
           <span style="color: ${trendColor}; font-size: 0.9em;">${trendIcon} ${trendText}</span>
         </h4>
         <div style="font-size: 0.7em; color: #666; margin-bottom: 0.5rem;">
-          <span style="color: #007bff;">📈 Enrollment: ${enrollmentTrend}</span> (${enrollTrend !== null ? `${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%` : 'N/A'}) | 
-          <span style="color: #28a745;">📈 Children <5: ${popTrend}</span> (${childPopTrend !== null ? `${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%` : 'N/A'})
-        </div>
-        <div style="font-size: 0.65em; color: #888; margin-bottom: 0.5rem;">
-          Gap ${Math.abs(parseFloat(gapChange)) < 0.1 ? 'stable' : (parseFloat(gapChange) < 0 ? 'narrowed' : 'widened')} ${Math.abs(gapChange)} pts
+          <span style="color: #007bff;">Enrollment: ${enrollmentTrend}</span> (${enrollTrend !== null ? `${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%` : 'N/A'}) <br/>
+          <span style="color: #28a745;">Children < 5: ${popTrend}</span> (${childPopTrend !== null ? `${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%` : 'N/A'})
         </div>
         ${chart.outerHTML}
       </div>
@@ -679,11 +676,7 @@ function renderSchoolDetails(school) {
       ` : '<p style="font-size: 0.65em; color: #666; margin: 0;">No significant risk factors identified.</p>'}
     </div>
 
-    ${trendChartHTML}
-    
-    <a href="/census" style="display: block; margin-top: 0.6rem; padding: 0.35rem; background: #007bff; color: white; text-decoration: none; border-radius: 4px; text-align: center; font-weight: 600; font-size: 0.7rem;">
-      View Complete Analysis →
-    </a>    
+    ${trendChartHTML} 
     
     <div class="detail-section" style="margin-top: 0.4rem; padding-top: 0.3rem;">
       <h4 style="margin-bottom: 0.3rem;">School Profile</h4>
