@@ -1,9 +1,6 @@
 ---
 title: Maine Schools Interactive Map
 ---
-
-Visual map of all Maine schools with detailed demographic and performance data.
-
 ```js
 import * as Plot from "npm:@observablehq/plot";
 import {feature} from "npm:topojson-client";
