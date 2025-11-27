@@ -585,7 +585,18 @@ function renderSchoolDetails(school) {
         // Simple trend lines (first to last point)
         Plot.line([enrollmentNormalized[0], enrollmentNormalized[enrollmentNormalized.length - 1]], {x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5"}),
         Plot.line([popNormalized[0], popNormalized[popNormalized.length - 1]], {x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5"}),
-        Plot.ruleY([100], {stroke: "#ccc", strokeDasharray: "4,4"})
+        Plot.ruleY([100], {stroke: "#ccc", strokeDasharray: "4,4"}),
+        // Add percentage change labels at the end of each line
+        Plot.text([{
+          x: enrollmentNormalized[enrollmentNormalized.length - 1].year,
+          y: enrollmentNormalized[enrollmentNormalized.length - 1].value,
+          label: `${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%`
+        }], {x: "x", y: "y", text: "label", fill: "#007bff", fontSize: 10, dx: 15, fontWeight: "bold"}),
+        Plot.text([{
+          x: popNormalized[popNormalized.length - 1].year,
+          y: popNormalized[popNormalized.length - 1].value,
+          label: `${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%`
+        }], {x: "x", y: "y", text: "label", fill: "#28a745", fontSize: 10, dx: 15, fontWeight: "bold"})
       ]
     });
     
@@ -599,10 +610,6 @@ function renderSchoolDetails(school) {
           Enrollment vs. Child Population 
           <span style="color: ${trendColor}; font-size: 0.9em;">${trendIcon} ${trendText}</span>
         </h4>
-        <div style="font-size: 0.7em; color: #666; margin-bottom: 0.5rem;">
-          <span style="color: #007bff;">Enrollment: ${enrollmentTrend}</span> (${enrollTrend !== null ? `${enrollTrend > 0 ? '+' : ''}${enrollTrend.toFixed(1)}%` : 'N/A'}) <br/>
-          <span style="color: #28a745;">Children < 5: ${popTrend}</span> (${childPopTrend !== null ? `${childPopTrend > 0 ? '+' : ''}${childPopTrend.toFixed(1)}%` : 'N/A'})
-        </div>
         ${chart.outerHTML}
       </div>
     `;
