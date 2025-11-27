@@ -136,6 +136,12 @@ const epaFilter = view(Inputs.checkbox(
   ["Near EPA sites", "Not near EPA sites"],
   {label: "Environmental Status", value: ["Near EPA sites", "Not near EPA sites"]}
 ));
+
+const minRiskScore = view(Inputs.range([0, 10], {
+  label: "Minimum Risk Score",
+  step: 0.5,
+  value: 0
+}));
 ```
 
 ```js
@@ -230,7 +236,7 @@ console.log("Sample risk scores:", schoolsWithRisk.slice(0, 5).map(s => ({
 // ============================================================================
 // APPLY FILTERS
 // ============================================================================
-// Filter schools based on user-selected school level, school type, and EPA proximity
+// Filter schools based on user-selected school level, school type, EPA proximity, and minimum risk score
 
 const filteredSchools = schoolsWithRisk.filter(d => {
   const levelMatch = schoolLevelFilter.includes(d.schoolLevel);
@@ -238,8 +244,9 @@ const filteredSchools = schoolsWithRisk.filter(d => {
   const epaMatch = 
     (epaFilter.includes("Near EPA sites") && d.nearEPA) ||
     (epaFilter.includes("Not near EPA sites") && !d.nearEPA);
+  const riskMatch = d.riskScore >= minRiskScore;
   
-  return levelMatch && ownershipMatch && epaMatch;
+  return levelMatch && ownershipMatch && epaMatch && riskMatch;
 });
 
 console.log("Filtered schools:", filteredSchools.length);
