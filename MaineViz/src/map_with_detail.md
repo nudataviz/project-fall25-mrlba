@@ -742,6 +742,78 @@ mapContainer.appendChild(zoomedMap);
 // Add map container to outer wrapper
 outerWrapper.appendChild(mapContainer);
 
+// ============================================================================
+// ALGORITHM TOOLTIP
+// ============================================================================
+// Create tooltip button with algorithm explanation
+
+const maxPossibleScore = enrollmentDeclineWeight + childPopDeclineWeight + epaProximityWeight + 
+                         povertyWeight + educationWeight + unemploymentWeight;
+
+// Create tooltip container
+const algorithmTooltip = document.createElement("div");
+algorithmTooltip.style.cssText = "position: absolute; bottom: 1rem; left: 1rem; z-index: 999;";
+
+// Create tooltip button
+const tooltipButton = document.createElement("button");
+tooltipButton.innerHTML = "ℹ️";
+tooltipButton.title = "View Risk Algorithm";
+tooltipButton.style.cssText = "width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.95); border: 2px solid #007bff; cursor: pointer; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.2); transition: all 0.2s;";
+
+// Create tooltip content (hidden by default)
+const tooltipContent = document.createElement("div");
+tooltipContent.style.cssText = "position: absolute; bottom: 45px; left: 0; background: white; border: 2px solid #007bff; border-radius: 8px; padding: 1rem; width: 400px; max-height: 500px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none;";
+tooltipContent.innerHTML = `
+  <h4 style="margin: 0 0 0.75rem 0; color: #007bff; font-size: 1rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
+    📊 Risk Algorithm
+  </h4>
+  
+  <div style="background: #f8f9fa; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
+    <p style="margin: 0 0 0.5rem 0; font-weight: 600; font-size: 0.85rem; color: #495057;">Normalized Risk Score (0-10):</p>
+    <div style="font-family: 'Courier New', monospace; font-size: 0.75rem; line-height: 1.6; color: #212529;">
+      <strong>Raw Score</strong> = <br>
+      &nbsp;&nbsp;(<span style="color: #dc3545;">Enrollment Decline</span> × <strong>${enrollmentDeclineWeight.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #dc3545;">Child Pop Decline</span> × <strong>${childPopDeclineWeight.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #dc3545;">EPA Proximity</span> × <strong>${epaProximityWeight.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #ffc107;">Poverty Rate</span> × <strong>${povertyWeight.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #ffc107;">Low Education</span> × <strong>${educationWeight.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #ffc107;">Unemployment</span> × <strong>${unemploymentWeight.toFixed(1)}</strong>)
+      <br><br>
+      <strong>Normalized</strong> = (Raw / <strong>${maxPossibleScore.toFixed(1)}</strong>) × 10
+    </div>
+  </div>
+  
+  <div style="font-size: 0.8rem; line-height: 1.5; color: #495057;">
+    <p style="margin: 0 0 0.4rem 0; font-weight: 600;">Factor Definitions:</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Enrollment Decline:</strong> 1 if >10% drop, else 0</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Child Pop Decline:</strong> 1 if >5% drop in tract's under-5 pop, else 0</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">EPA Proximity:</strong> 1 if within 2 miles of brownfield, else 0</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Poverty Rate:</strong> 0-1 normalized (15-35% range)</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Low Education:</strong> 0-1 normalized (5-20% bachelor's)</p>
+    <p style="margin: 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Unemployment:</strong> 0-1 normalized (5-15% range)</p>
+  </div>
+`;
+
+// Show/hide tooltip on hover
+tooltipButton.onmouseenter = () => {
+  tooltipContent.style.display = "block";
+  tooltipButton.style.background = "#007bff";
+  tooltipButton.style.transform = "scale(1.1)";
+};
+
+algorithmTooltip.onmouseleave = () => {
+  tooltipContent.style.display = "none";
+  tooltipButton.style.background = "rgba(255,255,255,0.95)";
+  tooltipButton.style.transform = "scale(1)";
+};
+
+// Assemble tooltip
+algorithmTooltip.appendChild(tooltipButton);
+algorithmTooltip.appendChild(tooltipContent);
+
+// Add tooltip to outer wrapper
+outerWrapper.appendChild(algorithmTooltip);
+
 // Style detail panel as an overlay that slides in from the right
 detailPanel.style.position = "absolute";
 detailPanel.style.top = "1rem";
