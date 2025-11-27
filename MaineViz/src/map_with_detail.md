@@ -848,28 +848,228 @@ display(displayWrapper);
 
 
 <!-- ============================================================================ -->
-<!-- SUMMARY TILES -->
+<!-- SUMMARY PANEL -->
 <!-- ============================================================================ -->
-<!-- Display key statistics about filtered schools in a 4-column grid -->
+<!-- Display comprehensive statistics about filtered schools including:
+     - Normalized trend chart comparing enrollment vs. child population over time
+     - Risk distribution (low/medium/high counts)
+     - Enrollment statistics (total students, average per school, average risk)
+     - Environment & demographics (EPA proximity, public/private school counts) -->
 
-<div class="grid grid-cols-4" style="margin-bottom: 1.5rem;">
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Schools Shown</p>
+```js
+// ============================================================================
+// SUMMARY STATISTICS CALCULATION
+// ============================================================================
+// Pre-calculate all summary statistics for the filtered schools
+const summaryStats = {
+  total: filteredSchools.length,
+  elementary: filteredSchools.filter(s => s.schoolLevel === "Elementary").length,
+  middle: filteredSchools.filter(s => s.schoolLevel === "Middle").length,
+  high: filteredSchools.filter(s => s.schoolLevel === "High").length,
+  lowRisk: filteredSchools.filter(s => s.riskScore <= 3.3).length,
+  mediumRisk: filteredSchools.filter(s => s.riskScore > 3.3 && s.riskScore <= 6.6).length,
+  highRisk: filteredSchools.filter(s => s.riskScore > 6.6).length,
+  totalStudents: d3.sum(filteredSchools, s => s.enrollment || 0),
+  avgStudents: Math.round(d3.mean(filteredSchools, s => s.enrollment || 0) || 0),
+  avgRisk: (d3.mean(filteredSchools, s => s.riskScore) || 0).toFixed(1),
+  nearEPA: filteredSchools.filter(s => s.nearEPA).length,
+  publicSchools: filteredSchools.filter(s => s.school_type === "Public").length,
+  privateSchools: filteredSchools.filter(s => s.school_type === "Private").length
+};
+
+console.log("Summary Statistics:", summaryStats);
+
+// ============================================================================
+// AGGREGATE TREND DATA
+// ============================================================================
+// Aggregate enrollment and child population data across all filtered schools
+// to create time series for comparison visualization
+
+// Aggregate enrollment and child population trends across all filtered schools
+const aggregatedEnrollment = {};
+const aggregatedChildPop = {};
+
+filteredSchools.forEach(school => {
+  // Aggregate enrollment data
+  if (school.ncessch) {
+    const schoolEnrollment = enrollmentHistory.filter(d => d.ncessch === school.ncessch);
+    schoolEnrollment.forEach(d => {
+      if (!aggregatedEnrollment[d.year]) {
+        aggregatedEnrollment[d.year] = 0;
+      }
+      aggregatedEnrollment[d.year] += d.enrollment || 0;
+    });
+  }
+  
+  // Aggregate child population data
+  if (school.geoid) {
+    const tractData = childPop.filter(d => d.geoid === school.geoid);
+    tractData.forEach(d => {
+      if (!aggregatedChildPop[d.year]) {
+        aggregatedChildPop[d.year] = 0;
+      }
+      aggregatedChildPop[d.year] += d.pop_under_5 || 0;
+    });
+  }
+});
+
+// ============================================================================
+// NORMALIZE TREND DATA
+// ============================================================================
+// Convert aggregated data to normalized index (base year = 100) for easier
+// comparison of relative trends between enrollment and child population
+
+// Convert to arrays for plotting - normalize to base year = 100
+const enrollmentTrend = Object.entries(aggregatedEnrollment)
+  .map(([year, total]) => ({ year: parseInt(year), value: total, series: "Total Enrollment" }))
+  .sort((a, b) => a.year - b.year);
+
+const childPopTrend = Object.entries(aggregatedChildPop)
+  .map(([year, total]) => ({ year: parseInt(year), value: total, series: "Children Under 5" }))
+  .sort((a, b) => a.year - b.year);
+
+// Normalize both datasets to percentages (base year = 100)
+const enrollmentNormalized = enrollmentTrend.length > 0 ? enrollmentTrend.map((d, i) => ({
+  year: d.year,
+  value: (d.value / enrollmentTrend[0].value) * 100,
+  series: "Total Enrollment"
+})) : [];
+
+const childPopNormalized = childPopTrend.length > 0 ? childPopTrend.map((d, i) => ({
+  year: d.year,
+  value: (d.value / childPopTrend[0].value) * 100,
+  series: "Children Under 5"
+})) : [];
+
+const combinedTrendData = [...enrollmentNormalized, ...childPopNormalized];
+
+// ============================================================================
+// CREATE TREND VISUALIZATION
+// ============================================================================
+// Generate Observable Plot chart with normalized trends and linear trend lines
+// Shows enrollment vs. child population indexed to base year = 100
+
+// Create trend chart with normalized values and trend lines
+const trendChart = combinedTrendData.length > 0 ? Plot.plot({
+  width: 950,
+  height: 200,
+  marginTop: 30,
+  marginRight: 80,
+  marginBottom: 40,
+  marginLeft: 60,
+  x: { label: "Year", tickFormat: d => d.toString() },
+  y: { label: "Index (base year = 100)", grid: true },
+  color: {
+    domain: ["Total Enrollment", "Children Under 5"],
+    range: ["#007bff", "#28a745"],
+    legend: true
+  },
+  marks: [
+    Plot.lineY(combinedTrendData, { x: "year", y: "value", stroke: "series", strokeWidth: 2.5 }),
+    Plot.dot(combinedTrendData, { x: "year", y: "value", fill: "series", r: 3.5 }),
+    // Add trend lines (first to last point)
+    ...(enrollmentNormalized.length > 1 ? [
+      Plot.line([enrollmentNormalized[0], enrollmentNormalized[enrollmentNormalized.length - 1]], 
+        { x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5" })
+    ] : []),
+    ...(childPopNormalized.length > 1 ? [
+      Plot.line([childPopNormalized[0], childPopNormalized[childPopNormalized.length - 1]], 
+        { x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5" })
+    ] : []),
+    Plot.ruleY([100], { stroke: "#ccc", strokeDasharray: "4,4" })
+  ]
+}) : null;
+
+// ============================================================================
+// RENDER SUMMARY PANEL
+// ============================================================================
+// Create and display the summary panel with trend chart and statistics
+
+// Create summary panel
+const summaryPanel = document.createElement("div");
+summaryPanel.style.cssText = "background: white; border: 2px solid #007bff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 1.5rem;";
+
+const trendChartHTML = trendChart ? `
+  <div style="margin-bottom: 1.5rem;">
+    <h3 style="margin: 0 0 1rem 0; color: #007bff; font-size: 1.2rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
+      📈 Enrollment & Demographics Trends
+    </h3>
+    ${trendChart.outerHTML}
   </div>
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.schoolLevel === 'Elementary').length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Elementary</p>
+` : '';
+
+summaryPanel.innerHTML = `
+  ${trendChartHTML}
+  
+  <h3 style="margin: 0 0 1rem 0; color: #007bff; font-size: 1.2rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
+    📊 Schools Summary (${summaryStats.total} schools)
+  </h3>
+  
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;">
+    <div>
+      <h4 style="margin: 0 0 0.75rem 0; color: #495057; font-size: 0.95rem; font-weight: 600;">
+        🎯 Risk Distribution
+      </h4>
+      <div style="font-size: 0.85rem; line-height: 1.8; color: #495057;">
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
+          <span style="color: #28a745;">● Low (0-3.3)</span>
+          <strong>${summaryStats.lowRisk}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
+          <span style="color: #ffc107;">● Medium (3.4-6.6)</span>
+          <strong>${summaryStats.mediumRisk}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
+          <span style="color: #dc3545;">● High (6.7-10)</span>
+          <strong>${summaryStats.highRisk}</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div>
+      <h4 style="margin: 0 0 0.75rem 0; color: #495057; font-size: 0.95rem; font-weight: 600;">
+        👥 Enrollment Stats
+      </h4>
+      <div style="font-size: 0.85rem; line-height: 1.8; color: #495057;">
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Total Students</span>
+          <strong>${summaryStats.totalStudents.toLocaleString()}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Average per School</span>
+          <strong>${summaryStats.avgStudents.toLocaleString()}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
+          <span>Avg Risk Score</span>
+          <strong>${summaryStats.avgRisk}</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div>
+      <h4 style="margin: 0 0 0.75rem 0; color: #495057; font-size: 0.95rem; font-weight: 600;">
+        🌍 Environment & Demographics
+      </h4>
+      <div style="font-size: 0.85rem; line-height: 1.8; color: #495057;">
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Near EPA Sites</span>
+          <strong>${summaryStats.nearEPA}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Public Schools</span>
+          <strong>${summaryStats.publicSchools}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
+          <span>Private Schools</span>
+          <strong>${summaryStats.privateSchools}</strong>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.schoolLevel === 'Middle').length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">Middle Schools</p>
-  </div>
-  <div class="card">
-    <h2 style="font-size: 2rem; margin: 0;">${filteredSchools.filter(d => d.schoolLevel === 'High').length}</h2>
-    <p style="color: #666; margin: 0.5rem 0 0 0;">High Schools</p>
-  </div>
-</div>
+`;
+
+display(summaryPanel);
+```
 
 <style>
 .detail-panel {
