@@ -122,10 +122,10 @@ const schoolsWithRisk = schools.map(school => {
   }
   
   // 4. Education level (lower bachelor's degree attainment is riskier)
-  if (school.bachelors_degree && school.bachelors_degree < 20) {
-    const educationFactor = Math.min((20 - school.bachelors_degree) / 15, 1); // Normalize 5-20% to 0-1
+  if (school.bachelors && school.bachelors < 20) {
+    const educationFactor = Math.min((20 - school.bachelors) / 15, 1); // Normalize 5-20% to 0-1
     riskScore += educationWeight * educationFactor;
-    riskFactors.push(`Low education (${school.bachelors_degree.toFixed(1)}% bachelor's)`);
+    riskFactors.push(`Low education (${school.bachelors.toFixed(1)}% bachelor's)`);
   }
   
   // 5. Unemployment rate (higher is riskier)
@@ -639,7 +639,7 @@ function renderSchoolDetails(school) {
         <tr><th>Median Income</th><td>$${school.income?.toLocaleString() || "N/A"}</td></tr>
         <tr><th>Poverty Rate</th><td>${school.poverty_rate?.toFixed(1) || "N/A"}%</td></tr>
         <tr><th>Unemployment</th><td>${school.unemployment?.toFixed(1) || "N/A"}%</td></tr>
-        <tr><th>Bachelor's Degree</th><td>${school.bachelors_degree?.toFixed(1) || "N/A"}%</td></tr>
+        <tr><th>Bachelor's Degree</th><td>${school.bachelors?.toFixed(1) || "N/A"}%</td></tr>
       </table>
     </div>
   `;
