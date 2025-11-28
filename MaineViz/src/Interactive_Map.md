@@ -2,51 +2,6 @@
 title: Interactive Map
 ---
 Visual of all schools Pre-K to High School on a map of Maine for the school year of 2023-2024.
----
-## Background Information Needed To Understand Visuals:
-Accounding to Maine's DOE
-- Types of Schools:
-**Public** - Schools funded by taxpayers and operated by local school districts, open to all students in their area with no tuition.
-**Private Special Purpose** - Private schools serving specific student populations or specialized needs, such as schools for students with disabilities.
-**Private Non-Sectarian** - Private schools without religious affiliation that charge tuition and offer general education.
-**Private Sectarian** - Private schools affiliated with religious organizations that incorporate faith-based teachings into their curriculum.
-**Private** - 60% Publicly Funded - Private schools that receive most of their funding from public sources while maintaining private governance.
-**Charter** - Publicly funded schools operating independently under a charter with more curriculum flexibility but no tuition.
-**Technology Center** - Vocational centers providing specialized training in trades and technical skills to high school students.
-**Technology Region** - Regional centers providing technology infrastructure and support services to multiple school districts.
-**Regional Program Location** - Sites hosting specialized programs like special education services that serve students from multiple districts.
-**Indian Education** - Schools operated by or serving Native American tribal communities.
-**Unorganized Territory** - Schools in areas without formal municipal government, typically remote or rural locations.
-**Nontraditional Limited Purpose** - Alternative education programs like online schools or learning centers offering limited services outside traditional models.
-**Magnet** - Public schools with specialized themes or curricula designed to attract students from across district boundaries.
-**State Operated** - Schools run directly by the state rather than local districts, often serving specialized populations.
-
-# Types of Schools in Maine 2024-2025
-```js
-// public_schools_lastyear = 546
-// private_special_purpose_schools_lastyear = 89
-// private_non_sectarian_schools_lastyear = 34
-// private_sectarian_schools_lastyear = 16
-// private_schools_lastyear = 13
-// charter_schools_lastyear = 11
-// tech_centers_lastyear = 19
-// tech_regional_centers_lastyear = 8
-// regional_program_location_sites_lastyear = 5
-// Indian_edcuation_lastyear = 3
-// unorganized_territory_lastyear = 3
-// nontraditional_limited_purpose_schools_lastyear = 2
-// magnet_schools_lastyear = 1
-// state_operated_schools_lastyear = 1
-// total_schools_lastyear = 751
-```
-
----
-## Data Notes:
-- **School points** are colored by type (elementary = green, middle = blue, high = purple, other = gray)
-- **Private schools** have a black outline to distinguish them from public schools
-- **Hover** over any dot to see school details including name, location, type, and enrollment
-- Use the **filters** above to show/hide different school types and ownership categories
-- **County boundaries** shown in light gray for geographic context
 
 ```js
 import * as Plot from "npm:@observablehq/plot";
@@ -158,19 +113,6 @@ try {
   }
 } catch (error) {
   console.error("Error fetching Maine schools data:", error);
-  // Fallback sample data
-  // schools = [
-  //   {id: "230003000301", name: "Portland High School", type: "high", ownership: "public", lat: 43.6591, lon: -70.2568, city: "Portland", enrollment: 1200, address: "284 Cumberland Ave", county: "Cumberland", locale: "11"},
-  //   {id: "230003000302", name: "Deering High School", type: "high", ownership: "public", lat: 43.6733, lon: -70.2903, city: "Portland", enrollment: 1100, address: "370 Stevens Ave", county: "Cumberland", locale: "11"},
-  //   {id: "230162000650", name: "Yarmouth Elementary School", type: "elementary", ownership: "public", lat: 43.7979, lon: -70.1864, city: "Yarmouth", enrollment: 450, address: "101 McCartney St", county: "Cumberland", locale: "21"},
-  //   {id: "230063000410", name: "Brunswick High School", type: "high", ownership: "public", lat: 43.9145, lon: -69.9653, city: "Brunswick", enrollment: 900, address: "116 Maquoit Rd", county: "Cumberland", locale: "12"},
-  //   {id: "230024000180", name: "Bangor High School", type: "high", ownership: "public", lat: 44.8012, lon: -68.7712, city: "Bangor", enrollment: 1500, address: "885 Broadway", county: "Penobscot", locale: "12"},
-  //   {id: "230078000460", name: "Lewiston High School", type: "high", ownership: "public", lat: 44.1009, lon: -70.2148, city: "Lewiston", enrollment: 1400, address: "156 East Ave", county: "Androscoggin", locale: "12"},
-  //   {id: "230006000050", name: "Augusta Cony High School", type: "high", ownership: "public", lat: 44.3106, lon: -69.7795, city: "Augusta", enrollment: 700, address: "60 Pierce Dr", county: "Kennebec", locale: "13"},
-  //   {id: "230015000130", name: "Biddeford High School", type: "high", ownership: "public", lat: 43.4926, lon: -70.4534, city: "Biddeford", enrollment: 950, address: "20 Maplewood Ave", county: "York", locale: "12"},
-  //   {id: "230135000590", name: "Saco Middle School", type: "middle", ownership: "public", lat: 43.5009, lon: -70.4428, city: "Saco", enrollment: 550, address: "112 Buxton Rd", county: "York", locale: "21"},
-  //   {id: "230003000305", name: "Reiche Elementary School", type: "elementary", ownership: "public", lat: 43.6615, lon: -70.2553, city: "Portland", enrollment: 350, address: "166 Brackett St", county: "Cumberland", locale: "11"}
-  // ];
 }
 ```
 
@@ -319,8 +261,58 @@ const summaryTable = Array.from(summary, ([type, stats]) => ({
 display(Inputs.table(summaryTable));
 ```
 
+
+
+---
+
 ## Challenges
 - Maine DOE Schools Open and Closed Report (https://neo.maine.gov/DOE/neo/Supersearch/ContactSearch/SearchByOpenAndClosedSchools) only had 337 entries. Most entries were either missing information, duplicate entries, not a school, or not in Maine.
 - Maine DOE Data Warehouse (https://www.maine.gov/doe/data-reporting/warehouse) had 751 schools, but only had how many of each school type, no further data.
 - We called and submitted a data request with the Maine Department of Education
 
+---
+## Background Information Needed To Understand Visuals:
+Accounding to Maine's DOE
+- Types of Schools:
+**Public** - Schools funded by taxpayers and operated by local school districts, open to all students in their area with no tuition.
+**Private Special Purpose** - Private schools serving specific student populations or specialized needs, such as schools for students with disabilities.
+**Private Non-Sectarian** - Private schools without religious affiliation that charge tuition and offer general education.
+**Private Sectarian** - Private schools affiliated with religious organizations that incorporate faith-based teachings into their curriculum.
+**Private** - 60% Publicly Funded - Private schools that receive most of their funding from public sources while maintaining private governance.
+**Charter** - Publicly funded schools operating independently under a charter with more curriculum flexibility but no tuition.
+**Technology Center** - Vocational centers providing specialized training in trades and technical skills to high school students.
+**Technology Region** - Regional centers providing technology infrastructure and support services to multiple school districts.
+**Regional Program Location** - Sites hosting specialized programs like special education services that serve students from multiple districts.
+**Indian Education** - Schools operated by or serving Native American tribal communities.
+**Unorganized Territory** - Schools in areas without formal municipal government, typically remote or rural locations.
+**Nontraditional Limited Purpose** - Alternative education programs like online schools or learning centers offering limited services outside traditional models.
+**Magnet** - Public schools with specialized themes or curricula designed to attract students from across district boundaries.
+**State Operated** - Schools run directly by the state rather than local districts, often serving specialized populations.
+
+
+---
+## Data Notes:
+- **School points** are colored by type (elementary = green, middle = blue, high = purple, other = gray)
+- **Private schools** have a black outline to distinguish them from public schools
+- **Hover** over any dot to see school details including name, location, type, and enrollment
+- Use the **filters** above to show/hide different school types and ownership categories
+- **County boundaries** shown in light gray for geographic context
+
+# Types of Schools in Maine 2024-2025
+```js
+// public_schools_lastyear = 546
+// private_special_purpose_schools_lastyear = 89
+// private_non_sectarian_schools_lastyear = 34
+// private_sectarian_schools_lastyear = 16
+// private_schools_lastyear = 13
+// charter_schools_lastyear = 11
+// tech_centers_lastyear = 19
+// tech_regional_centers_lastyear = 8
+// regional_program_location_sites_lastyear = 5
+// Indian_edcuation_lastyear = 3
+// unorganized_territory_lastyear = 3
+// nontraditional_limited_purpose_schools_lastyear = 2
+// magnet_schools_lastyear = 1
+// state_operated_schools_lastyear = 1
+// total_schools_lastyear = 751
+```
