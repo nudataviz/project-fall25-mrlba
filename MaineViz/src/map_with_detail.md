@@ -73,72 +73,6 @@ const schools = demographics
 ```
 
 ```js
-import * as Inputs from "npm:@observablehq/inputs";
-
-// ============================================================================
-// RISK ALGORITHM WEIGHT CONTROLS
-// ============================================================================
-// These range sliders allow users to configure the importance of each risk 
-// factor in the school closure risk algorithm. Values range from 0-10.
-
-const enrollmentDeclineWeight = view(Inputs.range([0, 10], {
-  label: "Enrollment Decline Weight",
-  step: 0.5,
-  value: 3
-}));
-
-const childPopDeclineWeight = view(Inputs.range([0, 10], {
-  label: "Child Population Decline Weight",
-  step: 0.5,
-  value: 2
-}));
-
-const povertyWeight = view(Inputs.range([0, 10], {
-  label: "Poverty Rate Weight",
-  step: 0.5,
-  value: 2
-}));
-
-const educationWeight = view(Inputs.range([0, 10], {
-  label: "Low Education Weight",
-  step: 0.5,
-  value: 1.5
-}));
-
-const unemploymentWeight = view(Inputs.range([0, 10], {
-  label: "Unemployment Weight",
-  step: 0.5,
-  value: 2
-}));
-
-// ============================================================================
-// FILTER CONTROLS
-// ============================================================================
-// Checkboxes to filter schools by type and EPA site proximity
-
-const schoolLevelFilter = view(Inputs.checkbox(
-  ["Elementary", "Middle", "High", "Multi-Level", "Other"],
-  {label: "School Level", value: ["Elementary", "Middle", "High", "Multi-Level", "Other"]}
-));
-
-const ownershipFilter = view(Inputs.checkbox(
-  ["Public", "Private"],
-  {label: "School Type", value: ["Public", "Private"]}
-));
-
-const epaFilter = view(Inputs.checkbox(
-  ["Near EPA sites", "Not near EPA sites"],
-  {label: "Environmental Status", value: ["Near EPA sites", "Not near EPA sites"]}
-));
-
-const minRiskScore = view(Inputs.range([0, 10], {
-  label: "Minimum Risk Score",
-  step: 0.5,
-  value: 0
-}));
-```
-
-```js
 // ============================================================================
 // RISK SCORE CALCULATION
 // ============================================================================
@@ -245,6 +179,117 @@ console.log("Sample filtered school coords:", filteredSchools.slice(0, 3).map(s 
 })));
 ```
 
+<!-- ============================================================================ -->
+<!-- SUMMARY PANEL -->
+<!-- ============================================================================ -->
+<!-- Display comprehensive statistics about filtered schools including:
+     - Risk distribution (low/medium/high counts)
+     - Enrollment statistics (total students, average per school, average risk)
+     - Environment & demographics (EPA proximity, public/private school counts) -->
+
+```js
+// ============================================================================
+// SUMMARY STATISTICS CALCULATION
+// ============================================================================
+// Pre-calculate all summary statistics for the filtered schools
+const summaryStats = {
+  total: filteredSchools.length,
+  elementary: filteredSchools.filter(s => s.schoolLevel === "Elementary").length,
+  middle: filteredSchools.filter(s => s.schoolLevel === "Middle").length,
+  high: filteredSchools.filter(s => s.schoolLevel === "High").length,
+  lowRisk: filteredSchools.filter(s => s.riskScore <= 3.3).length,
+  mediumRisk: filteredSchools.filter(s => s.riskScore > 3.3 && s.riskScore <= 6.6).length,
+  highRisk: filteredSchools.filter(s => s.riskScore > 6.6).length,
+  totalStudents: d3.sum(filteredSchools, s => s.enrollment || 0),
+  avgStudents: Math.round(d3.mean(filteredSchools, s => s.enrollment || 0) || 0),
+  avgRisk: (d3.mean(filteredSchools, s => s.riskScore) || 0).toFixed(1),
+  nearEPA: filteredSchools.filter(s => s.nearEPA).length,
+  publicSchools: filteredSchools.filter(s => s.school_type === "Public").length,
+  privateSchools: filteredSchools.filter(s => s.school_type === "Private").length
+};
+
+console.log("Summary Statistics:", summaryStats);
+
+// ============================================================================
+// RENDER SUMMARY PANEL
+// ============================================================================
+// Create and display the summary panel with statistics
+
+// Create summary panel
+const summaryPanel = document.createElement("div");
+summaryPanel.style.cssText = "background: white; border: none; border-radius: 6px; padding: 0.75rem; margin-bottom: 1rem;";
+
+summaryPanel.innerHTML = `
+  <h3 style="margin: 0 0 0.5rem 0; color: #007bff; font-size: 1rem; border-bottom: 2px solid #007bff; padding-bottom: 0.3rem;">
+  Schools Summary (${summaryStats.total} schools)
+  </h3>
+  
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+    <div>
+      <h4 style="margin: 0 0 0.4rem 0; color: #495057; font-size: 0.85rem; font-weight: 600;">
+        🎯 Risk Distribution
+      </h4>
+      <div style="font-size: 0.8rem; line-height: 1.4; color: #495057;">
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
+          <span style="color: #28a745;">● Low (0-3.3)</span>
+          <strong>${summaryStats.lowRisk}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
+          <span style="color: #ffc107;">● Medium (3.4-6.6)</span>
+          <strong>${summaryStats.mediumRisk}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0;">
+          <span style="color: #dc3545;">● High (6.7-10)</span>
+          <strong>${summaryStats.highRisk}</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div>
+      <h4 style="margin: 0 0 0.4rem 0; color: #495057; font-size: 0.85rem; font-weight: 600;">
+        👥 Enrollment Stats
+      </h4>
+      <div style="font-size: 0.8rem; line-height: 1.4; color: #495057;">
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Total Students</span>
+          <strong>${summaryStats.totalStudents.toLocaleString()}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Average per School</span>
+          <strong>${summaryStats.avgStudents.toLocaleString()}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0;">
+          <span>Avg Risk Score</span>
+          <strong>${summaryStats.avgRisk}</strong>
+        </div>
+      </div>
+    </div>
+    
+    <div>
+      <h4 style="margin: 0 0 0.4rem 0; color: #495057; font-size: 0.85rem; font-weight: 600;">
+        🌍 Environment & Demographics
+      </h4>
+      <div style="font-size: 0.8rem; line-height: 1.4; color: #495057;">
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Near EPA Sites</span>
+          <strong>${summaryStats.nearEPA}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
+          <span>Public Schools</span>
+          <strong>${summaryStats.publicSchools}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 0.15rem 0;">
+          <span>Private Schools</span>
+          <strong>${summaryStats.privateSchools}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+
+display(summaryPanel);
+```
+
 ```js
 // ============================================================================
 // INTERACTIVE MAP
@@ -259,22 +304,30 @@ console.log("Sample filtered school coords:", filteredSchools.slice(0, 3).map(s 
 console.log("Creating map with filteredSchools:", filteredSchools.length);
 
 const map = Plot.plot({
-  width: 700,
-  height: 650,
+  // MAP SIZE CONTROLS: Set the dimensions of the map canvas
+  width: 700,   // Map width in pixels
+  height: 580,  // Map height in pixels (reduced from 650 for more compact layout)
+  
   projection: ({width, height}) => d3.geoAlbers()
     .rotate([75, 0])
     .center([0, 45])
     .translate([width / 2, height / 2])
+    // MAP SIZE CONTROLS: fitExtent defines padding around the map content
+    // Format: [[left, top], [right, bottom]] - currently 20px padding on all sides
+    // FIT TO COUNTIES: Using counties instead of filteredSchools keeps the map stable
+    // when filtering changes. This prevents unwanted zoom-in when few schools remain.
     .fitExtent([[20, 20], [width - 20, height - 20]], {
-      type: "MultiPoint",
-      coordinates: filteredSchools.map(d => [d.lon, d.lat])
+      type: "FeatureCollection",
+      features: counties
     }),
   color: {
     type: "linear",
     domain: [0, 10],
     range: ["#28a745", "#ffc107", "#dc3545"],
     legend: true,
-    label: "Closure Risk Score"
+    label: "Closure Risk Score",
+    // LEGEND POSITION CONTROL: Add left margin to prevent cutoff
+    marginLeft: 40  // Shift legend to the right by 40px
   },
   marks: [
     Plot.geo(counties, {
@@ -317,7 +370,7 @@ function zoom(chart) {
   // The map SVG will be larger than the legend SVG
   for (const svg of svgs) {
     const width = parseFloat(svg.getAttribute("width"));
-    if (width > 500) { // Map is 975px, legend is 240px
+    if (width >= 500) { // Map is 500px or larger, legend is typically ~240px
       mapSvg = svg;
       break;
     }
@@ -671,7 +724,8 @@ function renderSchoolDetails(school) {
     </div>
 
     ${trendChartHTML} 
-    
+    ${epaSitesHTML}
+
     <div class="detail-section" style="margin-top: 0.4rem; padding-top: 0.3rem;">
       <h4 style="margin-bottom: 0.3rem;">School Profile</h4>
       <table class="detail-table">
@@ -681,9 +735,7 @@ function renderSchoolDetails(school) {
         <tr><th>Grades</th><td>${school.grade_low || "?"}-${school.grade_high || "?"}</td></tr>
       </table>
     </div>
-    
-    ${epaSitesHTML}
-    
+        
     <div class="detail-section" style="margin-top: 0.4rem; padding-top: 0.3rem;">
       <h4 style="margin-bottom: 0.3rem;">Demographics</h4>
       <table class="detail-table">
@@ -726,11 +778,24 @@ zoomedMap.addEventListener("click", (event) => {
 
 // Create outer wrapper that allows panel to extend beyond map
 const outerWrapper = document.createElement("div");
-outerWrapper.style.cssText = "position: relative; width: 706px; min-height: 656px;"; // Increased to accommodate border (700 + 6px for 3px borders on each side)
+// CONTAINER WIDTH CONTROL: Outer wrapper width (map width + borders)
+// Current: 706px = 700px map + 6px (3px border on each side)
+// To adjust: change to match your map width + border thickness
+outerWrapper.style.cssText = "position: relative; width: 706px; min-height: 656px;";
 
 // Create inner container for the map with border
 const mapContainer = document.createElement("div");
-mapContainer.style.cssText = "position: relative; width: 700px; height: 650px; border: 3px solid #007bff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;";
+// CONTAINER WIDTH CONTROL: Inner container dimensions
+// Width: Should match the map width (currently 500px in Plot.plot)
+// Height: Should match the map height (currently 580px in Plot.plot)
+// BORDER CONTROL: Customize the border around the map container
+//   - border: 3px solid #007bff (3px width, solid style, blue color)
+//   - border-radius: 8px (rounded corners)
+//   - box-shadow: 0 2px 8px rgba(0,0,0,0.1) (shadow effect)
+// To remove border: change "border: 3px solid #007bff" to "border: none"
+// To change border color: replace #007bff with your color
+// To change border width: replace 3px with desired width (affects outer wrapper too)
+mapContainer.style.cssText = "position: relative; width: 700px; height: 650px; border: none; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;";
 mapContainer.appendChild(zoomedMap);
 
 // Add map container to outer wrapper
@@ -831,116 +896,70 @@ console.log("ZoomedMap dimensions:", zoomedMap.getBBox ? zoomedMap.getBBox() : "
 display(displayWrapper);
 ```
 
-
-<!-- ============================================================================ -->
-<!-- SUMMARY PANEL -->
-<!-- ============================================================================ -->
-<!-- Display comprehensive statistics about filtered schools including:
-     - Risk distribution (low/medium/high counts)
-     - Enrollment statistics (total students, average per school, average risk)
-     - Environment & demographics (EPA proximity, public/private school counts) -->
-
 ```js
-// ============================================================================
-// SUMMARY STATISTICS CALCULATION
-// ============================================================================
-// Pre-calculate all summary statistics for the filtered schools
-const summaryStats = {
-  total: filteredSchools.length,
-  elementary: filteredSchools.filter(s => s.schoolLevel === "Elementary").length,
-  middle: filteredSchools.filter(s => s.schoolLevel === "Middle").length,
-  high: filteredSchools.filter(s => s.schoolLevel === "High").length,
-  lowRisk: filteredSchools.filter(s => s.riskScore <= 3.3).length,
-  mediumRisk: filteredSchools.filter(s => s.riskScore > 3.3 && s.riskScore <= 6.6).length,
-  highRisk: filteredSchools.filter(s => s.riskScore > 6.6).length,
-  totalStudents: d3.sum(filteredSchools, s => s.enrollment || 0),
-  avgStudents: Math.round(d3.mean(filteredSchools, s => s.enrollment || 0) || 0),
-  avgRisk: (d3.mean(filteredSchools, s => s.riskScore) || 0).toFixed(1),
-  nearEPA: filteredSchools.filter(s => s.nearEPA).length,
-  publicSchools: filteredSchools.filter(s => s.school_type === "Public").length,
-  privateSchools: filteredSchools.filter(s => s.school_type === "Private").length
-};
-
-console.log("Summary Statistics:", summaryStats);
+import * as Inputs from "npm:@observablehq/inputs";
 
 // ============================================================================
-// RENDER SUMMARY PANEL
+// RISK ALGORITHM WEIGHT CONTROLS
 // ============================================================================
-// Create and display the summary panel with statistics
+// These range sliders allow users to configure the importance of each risk 
+// factor in the school closure risk algorithm. Values range from 0-10.
 
-// Create summary panel
-const summaryPanel = document.createElement("div");
-summaryPanel.style.cssText = "background: white; border: 2px solid #007bff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 1.5rem;";
+const enrollmentDeclineWeight = view(Inputs.range([0, 10], {
+  label: "Enrollment Decline Weight",
+  step: 0.5,
+  value: 10
+}));
 
-summaryPanel.innerHTML = `
-  <h3 style="margin: 0 0 1rem 0; color: #007bff; font-size: 1.2rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
-    📊 Schools Summary (${summaryStats.total} schools)
-  </h3>
-  
-  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem;">
-    <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: #495057; font-size: 0.95rem; font-weight: 600;">
-        🎯 Risk Distribution
-      </h4>
-      <div style="font-size: 0.85rem; line-height: 1.8; color: #495057;">
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
-          <span style="color: #28a745;">● Low (0-3.3)</span>
-          <strong>${summaryStats.lowRisk}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
-          <span style="color: #ffc107;">● Medium (3.4-6.6)</span>
-          <strong>${summaryStats.mediumRisk}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
-          <span style="color: #dc3545;">● High (6.7-10)</span>
-          <strong>${summaryStats.highRisk}</strong>
-        </div>
-      </div>
-    </div>
-    
-    <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: #495057; font-size: 0.95rem; font-weight: 600;">
-        👥 Enrollment Stats
-      </h4>
-      <div style="font-size: 0.85rem; line-height: 1.8; color: #495057;">
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
-          <span>Total Students</span>
-          <strong>${summaryStats.totalStudents.toLocaleString()}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
-          <span>Average per School</span>
-          <strong>${summaryStats.avgStudents.toLocaleString()}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
-          <span>Avg Risk Score</span>
-          <strong>${summaryStats.avgRisk}</strong>
-        </div>
-      </div>
-    </div>
-    
-    <div>
-      <h4 style="margin: 0 0 0.75rem 0; color: #495057; font-size: 0.95rem; font-weight: 600;">
-        🌍 Environment & Demographics
-      </h4>
-      <div style="font-size: 0.85rem; line-height: 1.8; color: #495057;">
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
-          <span>Near EPA Sites</span>
-          <strong>${summaryStats.nearEPA}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0; border-bottom: 1px solid #e9ecef;">
-          <span>Public Schools</span>
-          <strong>${summaryStats.publicSchools}</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; padding: 0.25rem 0;">
-          <span>Private Schools</span>
-          <strong>${summaryStats.privateSchools}</strong>
-        </div>
-      </div>
-    </div>
-  </div>
-`;
+const childPopDeclineWeight = view(Inputs.range([0, 10], {
+  label: "Child Population Decline Weight",
+  step: 0.5,
+  value: 10
+}));
 
-display(summaryPanel);
+const povertyWeight = view(Inputs.range([0, 10], {
+  label: "Poverty Rate Weight",
+  step: 0.5,
+  value: 0
+}));
+
+const educationWeight = view(Inputs.range([0, 10], {
+  label: "Low Education Weight",
+  step: 0.5,
+  value: 0
+}));
+
+const unemploymentWeight = view(Inputs.range([0, 10], {
+  label: "Unemployment Weight",
+  step: 0.5,
+  value: 0
+}));
+
+// ============================================================================
+// FILTER CONTROLS
+// ============================================================================
+// Checkboxes to filter schools by type and EPA site proximity
+
+const schoolLevelFilter = view(Inputs.checkbox(
+  ["Elementary", "Middle", "High", "Multi-Level", "Other"],
+  {label: "School Level", value: ["Elementary", "Middle", "High", "Multi-Level", "Other"]}
+));
+
+const ownershipFilter = view(Inputs.checkbox(
+  ["Public", "Private"],
+  {label: "School Type", value: ["Public", "Private"]}
+));
+
+const epaFilter = view(Inputs.checkbox(
+  ["Near EPA sites", "Not near EPA sites"],
+  {label: "Environmental Status", value: ["Near EPA sites", "Not near EPA sites"]}
+));
+
+const minRiskScore = view(Inputs.range([0, 10], {
+  label: "Minimum Risk Score",
+  step: 0.5,
+  value: 0
+}));
 ```
 
 <style>
