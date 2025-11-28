@@ -2,8 +2,12 @@
 title: Background Information 
 ---
 
+<div style="text-align: center;">
+
 # Maine School Infrastructure Crisis
 ## Three Simultaneous Challenges Creating Unprecedented Opportunity
+
+</div>
 
 <div class="crisis-grid">
   <div class="crisis-card age">
@@ -33,7 +37,7 @@ title: Background Information
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">📊 Key Infrastructure Statistics (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Key Infrastructure Statistics <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -50,13 +54,31 @@ const comparisonStats = [
 ```js
 Plot.plot({
   marginLeft: 220,
+  marginRight: 100,
   x: {label: "Years", grid: true, domain: [0, 70]},
   y: {label: null},
   marks: [
     Plot.barX(comparisonStats, {x: "benchmark", y: "metric", fill: "#95a5a6", fillOpacity: 0.5}),
     Plot.barX(comparisonStats, {x: "value", y: "metric", fill: "#e74c3c"}),
-    Plot.text(comparisonStats, {x: "value", y: "metric", text: d => `${d.value} years`, dx: 20, textAnchor: "start", fontWeight: "bold"}),
-    Plot.text(comparisonStats, {x: 65, y: "metric", text: "status", fill: "#c0392b", fontSize: 11, fontWeight: "bold"})
+    Plot.text(comparisonStats, {
+      x: "value", 
+      y: "metric", 
+      text: d => `${d.value} years`, 
+      dx: 8, 
+      textAnchor: "start", 
+      fontWeight: "bold",
+      fill: "#ffffff"
+    }),
+    Plot.text(comparisonStats, {
+      x: d => d.value + 5, 
+      y: "metric", 
+      text: "status", 
+      dx: 15,
+      textAnchor: "start",
+      fill: "#c0392b", 
+      fontSize: 12, 
+      fontWeight: "bold"
+    })
   ],
   height: 200,
   width: 800
@@ -71,7 +93,7 @@ Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">🏗️ School Age Distribution (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">School Age Distribution <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -112,7 +134,7 @@ Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">🏫 School Features by Grade Range (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">School Features by Grade Range <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -130,21 +152,23 @@ const schoolFeatures = [
 ```js
 Plot.plot({
   marginLeft: 70,
+  marginRight: 40,
+  marginBottom: 50,
   grid: true,
   x: {label: "Average Age (Years)"},
   y: {label: "Average Enrollment"},
   color: {label: "Grade Range", legend: true},
-  r: {range: [5, 30]},
+  r: {range: [5, 25]},
   marks: [
     Plot.dot(schoolFeatures, {
       x: "age", y: "enrollment", fill: "category", r: "schools",
       tip: true,
       title: d => `${d.category}\nSchools: ${d.schools}\nAvg Age: ${d.age} years\nAvg Enrollment: ${d.enrollment}\nTo Replace: ${d.toReplace} (${d.percentReplace}%)`
     }),
-    Plot.text(schoolFeatures, {x: "age", y: "enrollment", text: "category", dy: -20, fontSize: 10})
+    Plot.text(schoolFeatures, {x: "age", y: "enrollment", text: "category", dy: -18, fontSize: 9})
   ],
-  height: 450,
-  width: 900
+  height: 400,
+  width: 750
 })
 ```
 
@@ -156,7 +180,7 @@ Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">📅 Construction Timeline (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Construction Timeline <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -193,7 +217,7 @@ Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">⚠️ Environmental & Structural Hazards (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Environmental & Structural Hazards <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -279,7 +303,7 @@ Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">🗺️ Expected Actions by County (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Expected Actions by County <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -354,7 +378,7 @@ Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">📜 Historical Context: The Sinclair Act Legacy (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Historical Context: The Sinclair Act Legacy <span style="font-size: 0.7em; font-weight: normal; color: #7f8c8d;">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 
@@ -575,12 +599,21 @@ The building boom created infrastructure challenges 50-60 years later. Success i
 
   details {
     background: white;
-    border: 2px solid #3498db;
+    border: 2px solid;
     border-radius: 12px;
     padding: 1rem;
-    margin: 1.5rem 0;
+    margin: 1.5rem auto;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    max-width: 1200px;
   }
+
+  details:nth-of-type(1) { border-color: #3498db; }
+  details:nth-of-type(2) { border-color: #9b59b6; }
+  details:nth-of-type(3) { border-color: #e74c3c; }
+  details:nth-of-type(4) { border-color: #f39c12; }
+  details:nth-of-type(5) { border-color: #16a085; }
+  details:nth-of-type(6) { border-color: #2ecc71; }
+  details:nth-of-type(7) { border-color: #e67e22; }
 
   details summary {
     cursor: pointer;
@@ -588,20 +621,49 @@ The building boom created infrastructure challenges 50-60 years later. Success i
     color: #2c3e50;
     padding: 0.5rem;
     user-select: none;
+    text-align: center;
   }
 
   details summary:hover {
-    color: #3498db;
+    color: inherit;
+    opacity: 0.8;
   }
 
+  details:nth-of-type(1) summary:hover { color: #3498db; }
+  details:nth-of-type(2) summary:hover { color: #9b59b6; }
+  details:nth-of-type(3) summary:hover { color: #e74c3c; }
+  details:nth-of-type(4) summary:hover { color: #f39c12; }
+  details:nth-of-type(5) summary:hover { color: #16a085; }
+  details:nth-of-type(6) summary:hover { color: #2ecc71; }
+  details:nth-of-type(7) summary:hover { color: #e67e22; }
+
   details[open] summary {
-    border-bottom: 2px solid #3498db;
+    border-bottom: 2px solid;
     margin-bottom: 1rem;
     padding-bottom: 1rem;
   }
 
+  details:nth-of-type(1)[open] summary { border-bottom-color: #3498db; }
+  details:nth-of-type(2)[open] summary { border-bottom-color: #9b59b6; }
+  details:nth-of-type(3)[open] summary { border-bottom-color: #e74c3c; }
+  details:nth-of-type(4)[open] summary { border-bottom-color: #f39c12; }
+  details:nth-of-type(5)[open] summary { border-bottom-color: #16a085; }
+  details:nth-of-type(6)[open] summary { border-bottom-color: #2ecc71; }
+  details:nth-of-type(7)[open] summary { border-bottom-color: #e67e22; }
+
   details > div {
     padding: 1rem 0;
+    text-align: center;
+  }
+
+  details > div > * {
+    text-align: left;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  details h3, details h4 {
+    text-align: center;
   }
 
   .legacy-comparison {
@@ -657,6 +719,7 @@ The building boom created infrastructure challenges 50-60 years later. Success i
     color: #2c3e50;
     font-size: 2.5rem;
     margin-bottom: 0.5rem;
+    text-align: center;
   }
 
   .subtitle {
@@ -664,5 +727,6 @@ The building boom created infrastructure challenges 50-60 years later. Success i
     color: #7f8c8d;
     font-style: italic;
     margin-bottom: 2rem;
+    text-align: center;
   }
 </style>
