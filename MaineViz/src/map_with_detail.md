@@ -300,7 +300,13 @@ function zoom(chart) {
   const originalRadii = Array.from(circles).map(c => parseFloat(c.getAttribute("r")));
   const originalStrokes = Array.from(circles).map(c => parseFloat(c.getAttribute("stroke-width")) || 0);
   
+  // Find all text labels (county names) and store their original font size and stroke width
+  const labels = g.querySelectorAll("text");
+  const originalFontSizes = Array.from(labels).map(t => parseFloat(getComputedStyle(t).fontSize) || 9);
+  const originalTextStrokes = Array.from(labels).map(t => parseFloat(t.getAttribute("stroke-width")) || 0);
+  
   console.log("Found circles for zoom:", circles.length);
+  console.log("Found labels for zoom:", labels.length);
   
   // Store current transform for tooltip positioning
   let currentTransform = d3.zoomIdentity;
@@ -314,6 +320,13 @@ function zoom(chart) {
       circles.forEach((circle, i) => {
         circle.setAttribute("r", originalRadii[i] / transform.k);
         circle.setAttribute("stroke-width", originalStrokes[i] / transform.k);
+      });
+      // Scale down text labels to keep them constant visual size
+      labels.forEach((label, i) => {
+        label.style.fontSize = `${originalFontSizes[i] / transform.k}px`;
+        if (originalTextStrokes[i] > 0) {
+          label.setAttribute("stroke-width", originalTextStrokes[i] / transform.k);
+        }
       });
     });
   
