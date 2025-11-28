@@ -93,12 +93,6 @@ const childPopDeclineWeight = view(Inputs.range([0, 10], {
   value: 2
 }));
 
-const epaProximityWeight = view(Inputs.range([0, 10], {
-  label: "EPA Site Proximity Weight",
-  step: 0.5,
-  value: 1.5
-}));
-
 const povertyWeight = view(Inputs.range([0, 10], {
   label: "Poverty Rate Weight",
   step: 0.5,
@@ -151,7 +145,6 @@ const minRiskScore = view(Inputs.range([0, 10], {
 // Calculate closure risk scores for each school based on weighted factors:
 // - Enrollment decline (>10% decline triggers factor)
 // - Child population decline in census tract (>5% decline triggers factor)
-// - EPA brownfield site proximity (within 2 miles)
 // - Poverty rate (normalized from 15-35%)
 // - Low education attainment (normalized from 5-20% bachelor's degree)
 // - Unemployment rate (normalized from 5-15%)
@@ -187,27 +180,21 @@ const schoolsWithRisk = schools.map(school => {
     }
   }
   
-  // 3. EPA site proximity
-  if (school.nearEPA) {
-    riskScore += epaProximityWeight;
-    riskFactors.push("Near EPA brownfield site");
-  }
-  
-  // 4. Poverty rate (higher is riskier)
+  // 3. Poverty rate (higher is riskier)
   if (school.poverty_rate && school.poverty_rate > 15) {
     const povertyFactor = Math.min((school.poverty_rate - 15) / 20, 1); // Normalize 15-35% to 0-1
     riskScore += povertyWeight * povertyFactor;
     riskFactors.push(`High poverty (${school.poverty_rate.toFixed(1)}%)`);
   }
   
-  // 5. Education level (lower bachelor's degree attainment is riskier)
+  // 4. Education level (lower bachelor's degree attainment is riskier)
   if (school.bachelors_degree && school.bachelors_degree < 20) {
     const educationFactor = Math.min((20 - school.bachelors_degree) / 15, 1); // Normalize 5-20% to 0-1
     riskScore += educationWeight * educationFactor;
     riskFactors.push(`Low education (${school.bachelors_degree.toFixed(1)}% bachelor's)`);
   }
   
-  // 6. Unemployment rate (higher is riskier)
+  // 5. Unemployment rate (higher is riskier)
   if (school.unemployment && school.unemployment > 5) {
     const unemploymentFactor = Math.min((school.unemployment - 5) / 10, 1); // Normalize 5-15% to 0-1
     riskScore += unemploymentWeight * unemploymentFactor;
@@ -215,7 +202,7 @@ const schoolsWithRisk = schools.map(school => {
   }
   
   // Normalize to 0-10 scale
-  const maxPossibleScore = enrollmentDeclineWeight + childPopDeclineWeight + epaProximityWeight + 
+  const maxPossibleScore = enrollmentDeclineWeight + childPopDeclineWeight + 
                            povertyWeight + educationWeight + unemploymentWeight;
   const normalizedRisk = maxPossibleScore > 0 ? (riskScore / maxPossibleScore) * 10 : 0;
   
@@ -754,7 +741,7 @@ outerWrapper.appendChild(mapContainer);
 // ============================================================================
 // Create tooltip button with algorithm explanation
 
-const maxPossibleScore = enrollmentDeclineWeight + childPopDeclineWeight + epaProximityWeight + 
+const maxPossibleScore = enrollmentDeclineWeight + childPopDeclineWeight + 
                          povertyWeight + educationWeight + unemploymentWeight;
 
 // Create tooltip container
@@ -781,7 +768,6 @@ tooltipContent.innerHTML = `
       <strong>Raw Score</strong> = <br>
       &nbsp;&nbsp;(<span style="color: #dc3545;">Enrollment Decline</span> × <strong>${enrollmentDeclineWeight.toFixed(1)}</strong>) + <br>
       &nbsp;&nbsp;(<span style="color: #dc3545;">Child Pop Decline</span> × <strong>${childPopDeclineWeight.toFixed(1)}</strong>) + <br>
-      &nbsp;&nbsp;(<span style="color: #dc3545;">EPA Proximity</span> × <strong>${epaProximityWeight.toFixed(1)}</strong>) + <br>
       &nbsp;&nbsp;(<span style="color: #ffc107;">Poverty Rate</span> × <strong>${povertyWeight.toFixed(1)}</strong>) + <br>
       &nbsp;&nbsp;(<span style="color: #ffc107;">Low Education</span> × <strong>${educationWeight.toFixed(1)}</strong>) + <br>
       &nbsp;&nbsp;(<span style="color: #ffc107;">Unemployment</span> × <strong>${unemploymentWeight.toFixed(1)}</strong>)
@@ -794,7 +780,6 @@ tooltipContent.innerHTML = `
     <p style="margin: 0 0 0.4rem 0; font-weight: 600;">Factor Definitions:</p>
     <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Enrollment Decline:</strong> 1 if >10% drop, else 0</p>
     <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Child Pop Decline:</strong> 1 if >5% drop in tract's under-5 pop, else 0</p>
-    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">EPA Proximity:</strong> 1 if within 2 miles of brownfield, else 0</p>
     <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Poverty Rate:</strong> 0-1 normalized (15-35% range)</p>
     <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Low Education:</strong> 0-1 normalized (5-20% bachelor's)</p>
     <p style="margin: 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Unemployment:</strong> 0-1 normalized (5-15% range)</p>
@@ -851,7 +836,6 @@ display(displayWrapper);
 <!-- SUMMARY PANEL -->
 <!-- ============================================================================ -->
 <!-- Display comprehensive statistics about filtered schools including:
-     - Normalized trend chart comparing enrollment vs. child population over time
      - Risk distribution (low/medium/high counts)
      - Enrollment statistics (total students, average per school, average risk)
      - Environment & demographics (EPA proximity, public/private school counts) -->
@@ -880,127 +864,15 @@ const summaryStats = {
 console.log("Summary Statistics:", summaryStats);
 
 // ============================================================================
-// AGGREGATE TREND DATA
-// ============================================================================
-// Aggregate enrollment and child population data across all filtered schools
-// to create time series for comparison visualization
-
-// Aggregate enrollment and child population trends across all filtered schools
-const aggregatedEnrollment = {};
-const aggregatedChildPop = {};
-
-filteredSchools.forEach(school => {
-  // Aggregate enrollment data
-  if (school.ncessch) {
-    const schoolEnrollment = enrollmentHistory.filter(d => d.ncessch === school.ncessch);
-    schoolEnrollment.forEach(d => {
-      if (!aggregatedEnrollment[d.year]) {
-        aggregatedEnrollment[d.year] = 0;
-      }
-      aggregatedEnrollment[d.year] += d.enrollment || 0;
-    });
-  }
-  
-  // Aggregate child population data
-  if (school.geoid) {
-    const tractData = childPop.filter(d => d.geoid === school.geoid);
-    tractData.forEach(d => {
-      if (!aggregatedChildPop[d.year]) {
-        aggregatedChildPop[d.year] = 0;
-      }
-      aggregatedChildPop[d.year] += d.pop_under_5 || 0;
-    });
-  }
-});
-
-// ============================================================================
-// NORMALIZE TREND DATA
-// ============================================================================
-// Convert aggregated data to normalized index (base year = 100) for easier
-// comparison of relative trends between enrollment and child population
-
-// Convert to arrays for plotting - normalize to base year = 100
-const enrollmentTrend = Object.entries(aggregatedEnrollment)
-  .map(([year, total]) => ({ year: parseInt(year), value: total, series: "Total Enrollment" }))
-  .sort((a, b) => a.year - b.year);
-
-const childPopTrend = Object.entries(aggregatedChildPop)
-  .map(([year, total]) => ({ year: parseInt(year), value: total, series: "Children Under 5" }))
-  .sort((a, b) => a.year - b.year);
-
-// Normalize both datasets to percentages (base year = 100)
-const enrollmentNormalized = enrollmentTrend.length > 0 ? enrollmentTrend.map((d, i) => ({
-  year: d.year,
-  value: (d.value / enrollmentTrend[0].value) * 100,
-  series: "Total Enrollment"
-})) : [];
-
-const childPopNormalized = childPopTrend.length > 0 ? childPopTrend.map((d, i) => ({
-  year: d.year,
-  value: (d.value / childPopTrend[0].value) * 100,
-  series: "Children Under 5"
-})) : [];
-
-const combinedTrendData = [...enrollmentNormalized, ...childPopNormalized];
-
-// ============================================================================
-// CREATE TREND VISUALIZATION
-// ============================================================================
-// Generate Observable Plot chart with normalized trends and linear trend lines
-// Shows enrollment vs. child population indexed to base year = 100
-
-// Create trend chart with normalized values and trend lines
-const trendChart = combinedTrendData.length > 0 ? Plot.plot({
-  width: 950,
-  height: 200,
-  marginTop: 30,
-  marginRight: 80,
-  marginBottom: 40,
-  marginLeft: 60,
-  x: { label: "Year", tickFormat: d => d.toString() },
-  y: { label: "Index (base year = 100)", grid: true },
-  color: {
-    domain: ["Total Enrollment", "Children Under 5"],
-    range: ["#007bff", "#28a745"],
-    legend: true
-  },
-  marks: [
-    Plot.lineY(combinedTrendData, { x: "year", y: "value", stroke: "series", strokeWidth: 2.5 }),
-    Plot.dot(combinedTrendData, { x: "year", y: "value", fill: "series", r: 3.5 }),
-    // Add trend lines (first to last point)
-    ...(enrollmentNormalized.length > 1 ? [
-      Plot.line([enrollmentNormalized[0], enrollmentNormalized[enrollmentNormalized.length - 1]], 
-        { x: "year", y: "value", stroke: "#007bff", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5" })
-    ] : []),
-    ...(childPopNormalized.length > 1 ? [
-      Plot.line([childPopNormalized[0], childPopNormalized[childPopNormalized.length - 1]], 
-        { x: "year", y: "value", stroke: "#28a745", strokeOpacity: 0.4, strokeWidth: 2, strokeDasharray: "5,5" })
-    ] : []),
-    Plot.ruleY([100], { stroke: "#ccc", strokeDasharray: "4,4" })
-  ]
-}) : null;
-
-// ============================================================================
 // RENDER SUMMARY PANEL
 // ============================================================================
-// Create and display the summary panel with trend chart and statistics
+// Create and display the summary panel with statistics
 
 // Create summary panel
 const summaryPanel = document.createElement("div");
 summaryPanel.style.cssText = "background: white; border: 2px solid #007bff; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 1.5rem;";
 
-const trendChartHTML = trendChart ? `
-  <div style="margin-bottom: 1.5rem;">
-    <h3 style="margin: 0 0 1rem 0; color: #007bff; font-size: 1.2rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
-      📈 Enrollment & Demographics Trends
-    </h3>
-    ${trendChart.outerHTML}
-  </div>
-` : '';
-
 summaryPanel.innerHTML = `
-  ${trendChartHTML}
-  
   <h3 style="margin: 0 0 1rem 0; color: #007bff; font-size: 1.2rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
     📊 Schools Summary (${summaryStats.total} schools)
   </h3>
