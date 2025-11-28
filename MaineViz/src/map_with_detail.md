@@ -1,6 +1,3 @@
----
-title: Maine Schools Interactive Map
----
 ```js
 import * as Plot from "npm:@observablehq/plot";
 import {feature} from "npm:topojson-client";
