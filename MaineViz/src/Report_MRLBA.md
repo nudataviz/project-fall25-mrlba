@@ -16,6 +16,8 @@ import * as d3 from "npm:d3";
 // Load raw data files
 const demographics = await FileAttachment("data/demographics.csv").csv({typed: true});
 const childPop = await FileAttachment("data/tract_child_population.csv").csv({typed: true});
+const epasSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
+const schoolEnrollment = await FileAttachment("data/school_enrollment_timeseries.csv").csv({typed: true});
 ```
 
 ```js
