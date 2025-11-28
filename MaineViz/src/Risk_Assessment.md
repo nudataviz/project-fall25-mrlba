@@ -59,15 +59,13 @@ function countNearbySchools(school, allSchools, radiusMiles = 10) {
 }
 ```
 ```js
-// REVISED SCHOOL-LEVEL RISK SCORING FUNCTION
-// Based on current snapshot data only - no historical enrollment trends
+// SCHOOL-LEVEL RISK SCORING FUNCTION
 function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
   let score = 0;
   let factors = [];
   let details = {};
   
   // 1. ENROLLMENT SIZE & VIABILITY (35 points max)
-  
   // Current enrollment size - most critical factor (20 points)
   const enrollment = school.enrollment || 0;
   const level = school.level;
@@ -142,7 +140,6 @@ function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
   details.studentTeacherRatio = {points: strPoints, value: str};
   
   // 2. DEMOGRAPHICS & FUTURE PIPELINE (30 points max)
-  
   // Child population trend in tract (12 points)
   const tractChildPop = childPop
     .filter(d => d.geoid === school.geoid)
@@ -220,7 +217,6 @@ function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
   details.medianAge = {points: agePoints, value: medianAge};
   
   // 3. ECONOMIC DISTRESS (20 points max)
-  
   // Poverty rate (8 points)
   const povertyRate = school.poverty_rate;
   let povertyPoints = 0;
@@ -287,7 +283,6 @@ function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
   details.unemployment = {points: unemploymentPoints, value: unemployment};
   
   // 4. GEOGRAPHIC & CONSOLIDATION RISK (15 points max)
-  
   // Locale/Rurality (10 points)
   const locale = String(school.locale || '');
   let localePoints = 0;
@@ -333,7 +328,6 @@ function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
   details.schoolDensity = {points: densityPoints, value: nearbySchoolCount};
   
   // SPECIAL MULTIPLIERS AND ADJUSTMENTS
-  
   // Extreme vulnerability multiplier (small + rural + declining child pop)
   const extremeVulnerability = 
     enrollmentSizePoints >= 15 && 
