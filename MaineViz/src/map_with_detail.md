@@ -232,6 +232,16 @@ const map = Plot.plot({
       stroke: "#999",
       strokeWidth: 1
     }),
+    // County labels at centroid of each county
+    Plot.text(counties, Plot.geoCentroid({
+      text: d => d.properties.name,
+      fill: "#666",
+      fontSize: 9,
+      fontWeight: "500",
+      stroke: "white",
+      strokeWidth: 3,
+      paintOrder: "stroke"
+    })),
     Plot.dot(filteredSchools, {
       x: "lon",
       y: "lat",
