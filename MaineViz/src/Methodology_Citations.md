@@ -33,7 +33,7 @@ By mapping these factors, we identify common characteristics among closed school
 
 ### AI-Assisted Development Process
 
-This interactive visualization was developed with assistance from **GitHub Copilot (Claude Sonnet 4.5)** through an iterative prompt-driven workflow. Below are the major development prompts and requests that shaped the application:
+The interactive visualization on the index page was developed with assistance from **GitHub Copilot (Claude Sonnet 4.5)** through an iterative prompt-driven workflow. Below are the major development prompts and requests that shaped the application:
 
 **Initial Setup & Data Integration**
 - Integrate multiple data sources (NCES school locations, demographics, EPA sites, enrollment time series)
