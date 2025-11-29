@@ -874,7 +874,7 @@ tooltipContent.innerHTML = `
   <h4 style="margin: 0 0 0.75rem 0; color: #007bff; font-size: 1rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
     📊 School Closure Risk Algorithm
   </h4>
-  
+  <em class="small-disclaimer">Please Note: Default weights and demographic ranges are guesses based upon our limited reading on the subject of school closure risk and should be validated by more research and expert knowledge. For demonstration purposes only.</em>
   <div style="background: #f8f9fa; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
     <p style="margin: 0 0 0.5rem 0; font-weight: 600; font-size: 0.85rem; color: #495057;">Normalized Risk Score (0-10):</p>
     <div style="font-family: 'Courier New', monospace; font-size: 0.75rem; line-height: 1.6; color: #212529;">
@@ -1185,4 +1185,8 @@ output {
 .detail-table tr:not(:last-child) {
   border-bottom: 1px solid #f5f5f5;
 }
+
+.small-disclaimer {
+      font-size: 0.8em;
+  }
 </style>
