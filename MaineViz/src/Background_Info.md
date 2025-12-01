@@ -1,58 +1,55 @@
 ---
-title: Background Information 
+title: Maine School Infrastructure
 ---
 
-<div class="executive-summary">
+# Maine School Infrastructure Crisis
+
+<div class="hero">
   <h1>Maine School Infrastructure Crisis</h1>
-  <h2 class="subtitle-white">Three Simultaneous Challenges Creating Unprecedented Opportunity</h2>
+  <p class="hero-subtitle">Three Simultaneous Challenges Creating Unprecedented Opportunity</p>
   
-  <h3>Executive Summary</h3>
-  <p>Maine faces a converging infrastructure crisis that presents unprecedented opportunities for strategic intervention. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.</p>
-  
-  <div class="summary-stats">
-    <div class="summary-stat-item">
-      <span class="summary-number">68%</span>
-      <span class="summary-label">of schools exceed 40-year life expectancy</span>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-number">68%</div>
+      <div class="stat-label">Schools exceed 40-year life expectancy</div>
     </div>
-    <div class="summary-stat-item">
-      <span class="summary-number">186</span>
-      <span class="summary-label">schools have unremediated asbestos</span>
+    <div class="stat">
+      <div class="stat-number">186</div>
+      <div class="stat-label">Schools with unremediated asbestos</div>
     </div>
-    <div class="summary-stat-item">
-      <span class="summary-number">114</span>
-      <span class="summary-label">schools closing/consolidating in next decade</span>
+    <div class="stat">
+      <div class="stat-number">114</div>
+      <div class="stat-label">Schools closing in next decade</div>
     </div>
   </div>
-  
-  <p class="summary-cta">The Maine Redevelopment Land Bank Authority (MRLBA) can lead strategic land acquisition, environmental remediation, community revitalization, and policy innovation to transform this crisis into opportunity. Select topics below to explore detailed background information.</p>
+
+  <div class="executive-summary">
+    <h2>Executive Summary</h2>
+    <p>Maine faces a converging infrastructure crisis that presents unprecedented opportunities for strategic intervention. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.</p>
+    <p>The Maine Redevelopment Land Bank Authority (MRLBA) can lead strategic land acquisition, environmental remediation, community revitalization, and policy innovation to transform this crisis into opportunity. Select topics below to explore detailed background information.</p>
+  </div>
 </div>
 
----
 
-## Select Topics to View
+---
 ```js
-// Create interactive checkbox input that controls which sections are displayed
-// selectedTopics is a reactive array that updates when checkboxes are toggled
-const selectedTopics = view(Inputs.checkbox([
-  "Key Infrastructure Statistics",
-  "School Age Distribution", 
-  "School Features by Grade Range",
+const selectedSections = view(Inputs.checkbox([
+  "Infrastructure Statistics",
+  "Age Distribution",
+  "Grade Range Analysis",
   "Construction Timeline",
-  "Environmental & Structural Hazards",
-  "Expected Actions by County",
-  "Historical Context: The Sinclair Act Legacy"
-], {value: []}));
+  "Environmental Hazards",
+  "County Actions",
+  "Historical Context"
+], {value: [], label: "Select sections to explore:"}));
 ```
 ```js
-// Data: Comparison statistics for school infrastructure metrics
 const comparisonStats = [
   {metric: "pK-8 Schools Average Age", value: 57, benchmark: 40, status: "43% over"},
   {metric: "Elementary Replacement Rate", value: 25, benchmark: 15, status: "67% higher"},
   {metric: "Overall Average Age", value: 54, benchmark: 40, status: "35% over"}
 ];
-```
-```js
-// Data: School age distribution across 5 categories
+
 const ageData = [
   {category: "20 years or less", schools: 73, percent: 12},
   {category: "21 to 40 years", schools: 118, percent: 20},
@@ -60,20 +57,16 @@ const ageData = [
   {category: "61 to 80 years", schools: 194, percent: 33},
   {category: "Greater than 80 years", schools: 57, percent: 10}
 ];
-```
-```js
-// Data: School features broken down by grade range (Elementary, Middle, High, etc.)
+
 const schoolFeatures = [
   {category: "Elementary", schools: 274, enrollment: 249, age: 55, toReplace: 68, percentReplace: 25},
   {category: "Middle", schools: 79, enrollment: 377, age: 48, toReplace: 14, percentReplace: 18},
   {category: "High Schools", schools: 113, enrollment: 458, age: 54, toReplace: 16, percentReplace: 14},
   {category: "pK-8", schools: 92, enrollment: 187, age: 57, toReplace: 10, percentReplace: 11},
-  {category: "pK-12 (All Grades)", schools: 9, enrollment: 170, age: 52, toReplace: 1, percentReplace: 11},
+  {category: "pK-12", schools: 9, enrollment: 170, age: 52, toReplace: 1, percentReplace: 11},
   {category: "CTE", schools: 27, enrollment: 353, age: 45, toReplace: 5, percentReplace: 19}
 ];
-```
-```js
-// Data: Number of schools built per decade from 1890 to 2020
+
 const constructionData = [
   {decade: "1890", count: 9}, {decade: "1900", count: 6}, {decade: "1910", count: 7},
   {decade: "1920", count: 10}, {decade: "1930", count: 15}, {decade: "1940", count: 12},
@@ -81,20 +74,14 @@ const constructionData = [
   {decade: "1980", count: 60}, {decade: "1990", count: 70}, {decade: "2000", count: 53},
   {decade: "2010", count: 44}, {decade: "2020", count: 23}
 ];
-```
-```js
-// Data: Environmental hazards and their remediation status across all schools
+
 const hazardData = [
   {hazard: "Asbestos", identified_remediated: 145, identified_not_remediated: 186, not_identified: 177, unknown: 86},
   {hazard: "Mold", identified_remediated: 97, identified_not_remediated: 5, not_identified: 116, unknown: 376},
   {hazard: "Air Quality", identified_remediated: 114, identified_not_remediated: 6, not_identified: 131, unknown: 343},
-  {hazard: "Lead", identified_remediated: 50, identified_not_remediated: 12, not_identified: 90, unknown: 442},
-  {hazard: "Radon", identified_remediated: 11, identified_not_remediated: 1, not_identified: 94, unknown: 488},
-  {hazard: "PCBs", identified_remediated: 9, identified_not_remediated: 6, not_identified: 34, unknown: 545},
-  {hazard: "PFAS", identified_remediated: 2, identified_not_remediated: 4, not_identified: 36, unknown: 552}
+  {hazard: "Lead", identified_remediated: 50, identified_not_remediated: 12, not_identified: 90, unknown: 442}
 ];
 
-// Transform hazard data into stacked format for Plot.js visualization
 const hazardStacked = hazardData.flatMap(d => [
   {hazard: d.hazard, status: "Identified & Remediated", value: d.identified_remediated, order: 1},
   {hazard: d.hazard, status: "Identified & Not Remediated", value: d.identified_not_remediated, order: 2},
@@ -102,18 +89,6 @@ const hazardStacked = hazardData.flatMap(d => [
   {hazard: d.hazard, status: "Unknown", value: d.unknown, order: 4}
 ]);
 
-// Data: Structural deficiency counts by type
-const deficiencyData = [
-  {type: "Roof Load Capacity", count: 30, percent: 5},
-  {type: "Wall Stress", count: 28, percent: 5},
-  {type: "Foundation", count: 11, percent: 2},
-  {type: "Column Stress", count: 9, percent: 2},
-  {type: "Floor Load Capacity", count: 8, percent: 1},
-  {type: "Unknown", count: 104, percent: 18}
-];
-```
-```js
-// Data: Expected actions by county (maintain, renovate, consolidate, replace, close)
 const countyData = [
   {county: "Androscoggin", maintain: 33, renovate: 7, consolidate: 1, replace: 1, close: 0, total: 36},
   {county: "Aroostook", maintain: 27, renovate: 18, consolidate: 1, replace: 4, close: 1, total: 42},
@@ -133,7 +108,6 @@ const countyData = [
   {county: "York", maintain: 43, renovate: 16, consolidate: 1, replace: 7, close: 2, total: 61}
 ];
 
-// Transform county data into stacked format for Plot.js visualization
 const countyStacked = countyData.flatMap(d => [
   {county: d.county, action: "Maintain", value: d.maintain, order: 1},
   {county: d.county, action: "Renovate", value: d.renovate, order: 2},
@@ -141,464 +115,411 @@ const countyStacked = countyData.flatMap(d => [
   {county: d.county, action: "Replace", value: d.replace, order: 4},
   {county: d.county, action: "Close", value: d.close, order: 5}
 ]);
-```
-```js
-// Data: Historical timeline events from 1945 to 2035
-const timelineData = [
-  {year: 1945, event: "Post-WWII Baby Boom Begins", type: "demographic"},
-  {year: 1950, event: "Enrollment Growth Accelerates", type: "demographic"},
-  {year: 1957, event: "Sinclair Act Passed", type: "policy"},
-  {year: 1960, event: "Peak School Construction Starts", type: "construction"},
-  {year: 1970, event: "Average School Built (54 years ago)", type: "construction"},
-  {year: 1980, event: "Consolidation Era Ends", type: "construction"},
-  {year: 2010, event: "Schools Exceed 40-Year Life", type: "crisis"},
-  {year: 2025, event: "68% of Schools Past Life Expectancy", type: "crisis"},
-  {year: 2035, event: "114 Schools Slated for Closure", type: "future"}
+
+const sinclairData = [
+  {year: 1957, event: "Sinclair Act", type: "start", era: 1, 
+   detail: "Legislation enabled consolidation of small rural schools into larger, centralized facilities for efficiency and standardization."},
+  {year: 1968, event: "Peak: 116 schools", type: "peak", era: 1,
+   detail: "Peak construction year during the consolidation boom. 594 schools built 1957-1980 to serve growing enrollment."},
+  {year: 1980, event: "First Wave Ends", type: "end", era: 1,
+   detail: "Consolidation wave completes. Schools built this era now average 45-68 years old."},
+  {year: 2025, event: "Crisis: 54yr avg", type: "crisis", era: 2,
+   detail: "68% of schools exceed 40-year life expectancy. 186 schools have unremediated asbestos. Deferred maintenance creates crisis."},
+  {year: 2035, event: "Second Wave", type: "future", era: 3,
+   detail: "Projected 114 schools to close/consolidate due to infrastructure obsolescence, not enrollment decline."}
 ];
 
-// Data: Four drivers of the Sinclair Act consolidation
-const driverData = [
-  {driver: "Population Growth", impact: 95},
-  {driver: "District Consolidation", impact: 100},
-  {driver: "Improved Infrastructure", impact: 85},
-  {driver: "Modern Facilities", impact: 90}
+const sinclairEras = [
+  {start: 1957, end: 1980, label: "Consolidation\n(Growth)", color: "#2563eb",
+   desc: "23 years of aggressive school construction driven by enrollment growth and efficiency goals."},
+  {start: 1980, end: 2025, label: "Maintenance\n(Decline)", color: "#dc2626",
+   desc: "45 years of aging infrastructure with inadequate reinvestment. The consolidated schools now need consolidation."},
+  {start: 2025, end: 2035, label: "Second Wave\n(Obsolescence)", color: "#f59e0b",
+   desc: "10 years of forced action as physical infrastructure becomes untenable, echoing the original Sinclair Act."}
 ];
+
+
 ```
 
 ---
 ```js
-// SECTION 1: Key Infrastructure Statistics
-// Uses && operator for conditional rendering - only displays when checkbox is checked
-// display() function renders the HTML content to the page
-{
-  selectedTopics.includes("Key Infrastructure Statistics") && display(html`<div class="section-container infra-stats">
-    <h2>Key Infrastructure Statistics</h2>
-    <h3>The Data Story</h3>
-    ${Plot.plot({
-      marginLeft: 220,
-      marginRight: 100,
-      x: {label: "Years", grid: true, domain: [0, 70]},
-      y: {label: null},
-      marks: [
-        Plot.barX(comparisonStats, {x: "benchmark", y: "metric", fill: "#95a5a6", fillOpacity: 0.5}),
-        Plot.barX(comparisonStats, {x: "value", y: "metric", fill: "#e74c3c"}),
-        Plot.text(comparisonStats, {
-          x: "value", 
-          y: "metric", 
-          text: d => `${d.value} years`, 
-          dx: 8, 
-          textAnchor: "start", 
-          fontWeight: "bold",
-          fill: "#ffffff"
-        }),
-        Plot.text(comparisonStats, {
-          x: d => d.value + 5, 
-          y: "metric", 
-          text: "status", 
-          dx: 15,
-          textAnchor: "start",
-          fill: "#c0392b", 
-          fontSize: 12, 
-          fontWeight: "bold"
-        })
-      ],
-      height: 200,
-      width: 800
-    })}
-    <p><strong>The Irony:</strong> The Sinclair Act consolidated schools for efficiency in the 1950s-60s. Now, 70 years later, those consolidated schools need consolidation themselves—driven by infrastructure obsolescence, not enrollment growth.</p>
-  </div>`);
-}
-```
-```js
-// SECTION 2: School Age Distribution
-// Displays age distribution chart and statistics when checkbox is checked
-{
-  selectedTopics.includes("School Age Distribution") && display(html`<div class="section-container age-dist">
-    <h2>School Age Distribution</h2>
-    <p><strong>594 public school buildings</strong> with average age of <strong>54 years</strong> (constructed in 1970)</p>
-    ${Plot.plot({
-      marginLeft: 180,
-      x: {label: "Number of Schools", grid: true},
-      y: {label: null},
-      color: {scheme: "Blues", legend: false},
-      marks: [
-        Plot.barX(ageData, {x: "schools", y: "category", fill: "percent", tip: true, title: d => `${d.schools} schools (${d.percent}%)`}),
-        Plot.text(ageData, {x: "schools", y: "category", text: d => `${d.schools} (${d.percent}%)`, dx: 15, textAnchor: "start"})
-      ],
-      height: 300,
-      width: 800
-    })}
-    <ul>
-      <li><strong>68%</strong> of schools exceed 40-year equipment life expectancy</li>
-      <li><strong>251 schools (42%)</strong> are 41-80 years old (consolidation era)</li>
-      <li><strong>57 schools (10%)</strong> are over 80 years old (oldest: Whiting Village School, built 1804)</li>
-    </ul>
-  </div>`);
-}
-```
-```js
-// SECTION 3: School Features by Grade Range
-// Displays scatter plot of school age vs enrollment by grade category
-{
-  selectedTopics.includes("School Features by Grade Range") && display(html`<div class="section-container school-features">
-    <h2>School Features by Grade Range</h2>
-    ${Plot.plot({
-      marginLeft: 70,
-      marginRight: 40,
-      marginBottom: 50,
-      grid: true,
-      x: {label: "Average Age (Years)"},
-      y: {label: "Average Enrollment"},
-      color: {label: "Grade Range", legend: true},
-      r: {range: [5, 25]},
-      marks: [
-        Plot.dot(schoolFeatures, {
-          x: "age", y: "enrollment", fill: "category", r: "schools",
-          tip: true,
-          title: d => `${d.category}\nSchools: ${d.schools}\nAvg Age: ${d.age} years\nAvg Enrollment: ${d.enrollment}\nTo Replace: ${d.toReplace} (${d.percentReplace}%)`
-        }),
-        Plot.text(schoolFeatures, {x: "age", y: "enrollment", text: "category", dy: -18, fontSize: 9})
-      ],
-      height: 400,
-      width: 750
-    })}
-    <p><strong>Key Finding:</strong> pK-8 schools have the oldest average age (57 years) and highest replacement rate (25% - 68 of 274 schools).</p>
-  </div>`);
-}
-```
-```js
-// SECTION 4: Construction Timeline
-// Displays bar chart of school construction by decade
-{
-  selectedTopics.includes("Construction Timeline") && display(html`<div class="section-container construction">
-    <h2>Construction Timeline</h2>
-    <p><strong>Peak Construction:</strong> 1960s saw 116 schools built (highest decade). Average construction year: <strong>1970</strong>.</p>
-    ${Plot.plot({
-      marginBottom: 50,
-      x: {label: "Construction Year", tickRotate: -45},
-      y: {label: "Number of Schools", grid: true},
-      marks: [
-        Plot.barY(constructionData, {x: "decade", y: "count", fill: "steelblue", tip: true}),
-        Plot.ruleY([40], {stroke: "red", strokeDasharray: "4,4"}),
-        Plot.text([{x: "2020", y: 42}], {x: "x", y: "y", text: ["40-year equipment life expectancy"], fill: "red", fontSize: 10, dy: -5})
-      ],
-      height: 400,
-      width: 900
-    })}
-  </div>`);
-}
-```
-```js
-// SECTION 5: Environmental & Structural Hazards
-// Displays two charts: environmental hazards (stacked bar) and structural deficiencies (bar)
-{
-  selectedTopics.includes("Environmental & Structural Hazards") && display(html`<div class="section-container hazards">
-    <h2>Environmental & Structural Hazards</h2>
-    <h3>Environmental Hazards</h3>
-    <p><strong>Critical Finding:</strong> Asbestos identified but not remediated in <strong>186 schools (31%)</strong>.</p>
-    ${Plot.plot({
-      marginLeft: 100,
-      x: {label: "Number of Schools", grid: true},
-      y: {label: null},
-      color: {
-        domain: ["Identified & Remediated", "Identified & Not Remediated", "Not Identified", "Unknown"],
-        range: ["#2ecc71", "#e74c3c", "#f39c12", "#95a5a6"],
-        legend: true
-      },
-      marks: [
-        Plot.barX(hazardStacked, Plot.stackX({
-          x: "value", y: "hazard", fill: "status", order: "order",
-          tip: true, title: d => `${d.hazard}\n${d.status}: ${d.value} schools`
-        }))
-      ],
-      height: 350,
-      width: 900
-    })}
-    <h3 style="margin-top: 2rem;">Structural Deficiencies</h3>
-    <p><strong>65 schools (11%)</strong> have documented structural deficiencies; <strong>104 (18%)</strong> have unknown status.</p>
-    ${Plot.plot({
-      color: {scheme: "Spectral", legend: true},
-      marks: [
-        Plot.barY(deficiencyData, {x: "type", y: "count", fill: "type", tip: true, title: d => `${d.type}\n${d.count} schools (${d.percent}%)`}),
-        Plot.text(deficiencyData, {x: "type", y: "count", text: d => `${d.count}\n(${d.percent}%)`, dy: -10, fontSize: 11})
-      ],
-      x: {label: null, tickRotate: -20},
-      y: {label: "Number of Schools", grid: true},
-      marginBottom: 80,
-      height: 400,
-      width: 900
-    })}
-  </div>`);
-}
-```
-```js
-// SECTION 6: Expected Actions by County
-// Displays stacked bar chart showing planned actions for schools in each county
-{
-  selectedTopics.includes("Expected Actions by County") && display(html`<div class="section-container county-actions">
-    <h2>Expected Actions by County</h2>
-    <p><strong>76%</strong> of schools will be maintained, <strong>19%</strong> require renovation/addition, <strong>19%</strong> face closure/consolidation/replacement (next 10 years).</p>
-    ${Plot.plot({
-      marginLeft: 100,
-      x: {label: "Number of Schools", grid: true},
-      y: {label: "County", domain: countyData.map(d => d.county).reverse()},
-      color: {
-        domain: ["Maintain", "Renovate", "Consolidate", "Replace", "Close"],
-        range: ["#3498db", "#2ecc71", "#f39c12", "#e67e22", "#e74c3c"],
-        legend: true
-      },
-      marks: [
-        Plot.barX(countyStacked, Plot.stackX({
-          x: "value", y: "county", fill: "action", order: "order",
-          tip: true,
-          title: d => {
-            const county = countyData.find(c => c.county === d.county);
-            return `${d.county} County (Total: ${county.total})\n${d.action}: ${d.value}`;
-          }
-        }))
-      ],
-      height: 500,
-      width: 900
-    })}
-    <div style="margin-top: 1.5rem;">
-      <h4>Key Findings:</h4>
-      <ul>
-        <li><strong>Penobscot County:</strong> Largest challenge (69 schools) - 15 consolidations, 6 replacements, 4 closures</li>
-        <li><strong>Cumberland County:</strong> 94 schools, better funding capacity (37 renovations planned)</li>
-        <li><strong>Rural counties</strong> (Franklin, Knox, Piscataquis): Fewer schools but limited financial capacity</li>
-      </ul>
-      <p><strong>MRLBA Opportunity:</strong> Rural closures = challenges (limited redevelopment markets) + opportunities (affordable land for regional projects).</p>
-    </div>
-  </div>`);
-}
-```
-```js
-// SECTION 7: Historical Context: The Sinclair Act Legacy
-// Displays timeline and driver analysis charts with historical context
-{
-  selectedTopics.includes("Historical Context: The Sinclair Act Legacy") && display(html`<div class="section-container history">
-    <h2>Historical Context: The Sinclair Act Legacy</h2>
-    <h3>Timeline: From Baby Boom to Infrastructure Crisis</h3>
-    ${Plot.plot({
-      marginTop: 60,
-      marginBottom: 80,
-      x: {domain: [1940, 2040], label: "Year", grid: true},
-      y: {domain: [-1, 1], axis: null},
-      color: {
-        domain: ["demographic", "policy", "construction", "crisis", "future"],
-        range: ["#3498db", "#9b59b6", "#2ecc71", "#e74c3c", "#95a5a6"],
-        legend: true
-      },
-      marks: [
-        Plot.ruleY([0], {stroke: "#ddd", strokeWidth: 3}),
-        Plot.dot(timelineData, {x: "year", y: 0, r: 8, fill: "type", stroke: "white", strokeWidth: 2}),
-        Plot.text(timelineData, {
-          x: "year",
-          y: d => d.year % 2 === 0 ? 0.3 : -0.3,
-          text: "event", fontSize: 10, lineWidth: 15,
-          textAnchor: "middle",
-          dy: d => d.year % 2 === 0 ? 15 : -15
-        })
-      ],
-      height: 300,
-      width: 1000
-    })}
-    <div style="margin-top: 2rem;">
-      <h3>The Sinclair Act of 1957</h3>
-      <p>The Act fundamentally reshaped Maine's educational landscape by mandating consolidation of small, rural districts into larger School Administrative Districts (SADs).</p>
-      <h4>Four Convergent Drivers:</h4>
-    </div>
-    ${Plot.plot({
-      marginLeft: 200,
-      x: {label: "Relative Impact", domain: [0, 100], grid: true},
-      y: {label: null},
-      color: {scheme: "Blues"},
-      marks: [
-        Plot.barX(driverData, {x: "impact", y: "driver", fill: "impact", tip: true}),
-        Plot.text(driverData, {x: "impact", y: "driver", text: d => `${d.impact}%`, textAnchor: "end", dx: -5, fill: "white", fontWeight: "bold"})
-      ],
-      height: 250,
-      width: 800
-    })}
-    <div style="margin-top: 2rem;">
-      <ol>
-        <li><strong>Population Growth:</strong> Post-WWII baby boom created massive enrollment increases (1950-1970)</li>
-        <li><strong>District Consolidation:</strong> Sinclair Act required merging small districts into regional SADs, creating immediate need for larger buildings (1957-1980: hundreds of small schools replaced)</li>
-        <li><strong>Improved Infrastructure:</strong> Better roads and school buses made centralized schools practical</li>
-        <li><strong>Modern Facilities:</strong> New schools featured labs, shops, gyms, auditoriums—unavailable in older buildings</li>
-      </ol>
-      
-      <h3>The Legacy: A 50-Year Reckoning</h3>
-      <p>The building boom created infrastructure challenges 50-60 years later. Success in creating hundreds of modern schools means they're now simultaneously reaching end-of-life.</p>
-      
-      <div class="legacy-comparison">
-        <div class="legacy-era era-1">
-          <h4>1957-1980: First Wave</h4>
-          <p><strong>594 schools built</strong></p>
-          <p>Age: New (0 years)</p>
-          <p>Condition: Modern</p>
-          <p>Action: <span class="action">Consolidation</span></p>
-          <p>Driver: Enrollment growth</p>
-          <p class="outcome success">Outcome: Efficiency achieved</p>
-        </div>
-        
-        <div class="legacy-era era-2">
-          <h4>2025: Current State</h4>
-          <p><strong>594 schools aging</strong></p>
-          <p>Age: 54 years old</p>
-          <p>Condition: 68% past life</p>
-          <p>Action: <span class="action crisis">Maintenance struggle</span></p>
-          <p>Driver: Deferred investment</p>
-          <p class="outcome crisis">Outcome: Infrastructure crisis</p>
-        </div>
-        
-        <div class="legacy-era era-3">
-          <h4>2025-2035: Second Wave</h4>
-          <p><strong>114 schools closing</strong></p>
-          <p>Age: 60+ years</p>
-          <p>Condition: Beyond repair</p>
-          <p>Action: <span class="action">Consolidation</span></p>
-          <p>Driver: Obsolescence</p>
-          <p class="outcome warning">Outcome: History repeats</p>
-        </div>
-      </div>
-      
-      <p style="text-align: center; margin-top: 2rem; font-style: italic; color: #666;">
-        <strong>50-60 years</strong> between waves → <strong>10 years</strong> of upcoming change
-      </p>
-    </div>
-  </div>`);
-}
-```
+html`<div>
+${selectedSections.includes("Infrastructure Statistics") ? html`
+<div class="section">
+  <h2>Key Infrastructure Statistics</h2>
+  ${Plot.plot({
+    marginLeft: 220,
+    marginRight: 100,
+    x: {label: "Years", grid: true, domain: [0, 70]},
+    y: {label: null},
+    marks: [
+      Plot.barX(comparisonStats, {
+        x: "benchmark", 
+        y: "metric", 
+        fill: "#cbd5e1", 
+        fillOpacity: 0.5
+      }),
+      Plot.barX(comparisonStats, {
+        x: "value", 
+        y: "metric", 
+        fill: "#2563eb",
+        tip: true,
+        title: d => `${d.metric}\nActual: ${d.value} years\nBenchmark: ${d.benchmark} years\nStatus: ${d.status}`
+      }),
+      Plot.text(comparisonStats, {
+        x: d => d.value + 5, 
+        y: "metric", 
+        text: "status", 
+        dx: 15,
+        textAnchor: "start",
+        fill: "#dc2626", 
+        fontSize: 11, 
+        fontWeight: "bold"
+      })
+    ],
+    height: 200,
+    width: 800
+  })}
+  <p class="insight">The Sinclair Act consolidated schools for efficiency in the 1950s-60s. Now, 70 years later, those consolidated schools need consolidation themselves—driven by infrastructure obsolescence, not enrollment growth.</p>
+</div>
+` : ''}
 
----
+${selectedSections.includes("Age Distribution") ? html`
+<div class="section">
+  <h2>School Age Distribution</h2>
+  <p class="summary">594 public school buildings with average age of <strong>54 years</strong></p>
+  ${Plot.plot({
+    marginLeft: 180,
+    x: {label: "Number of Schools", grid: true},
+    y: {label: null},
+    color: {scheme: "Blues", legend: false},
+    marks: [
+      Plot.barX(ageData, {x: "schools", y: "category", fill: "percent", tip: true, title: d => `${d.schools} schools (${d.percent}%)`}),
+      Plot.text(ageData, {x: "schools", y: "category", text: d => `${d.schools} (${d.percent}%)`, dx: 15, textAnchor: "start"})
+    ],
+    height: 300,
+    width: 800
+  })}
+  <div class="key-points">
+    • 68% of schools exceed 40-year equipment life expectancy<br>
+    • 251 schools (42%) are 41-80 years old<br>
+    • 57 schools (10%) are over 80 years old
+  </div>
+</div>
+` : ''}
+
+${selectedSections.includes("Grade Range Analysis") ? html`
+<div class="section">
+  <h2>School Features by Grade Range</h2>
+  ${Plot.plot({
+    marginLeft: 70,
+    marginRight: 40,
+    marginBottom: 50,
+    grid: true,
+    x: {label: "Average Age (Years)"},
+    y: {label: "Average Enrollment"},
+    color: {label: "Grade Range", legend: true},
+    r: {range: [5, 25]},
+    marks: [
+      Plot.dot(schoolFeatures, {
+        x: "age", y: "enrollment", fill: "category", r: "schools",
+        tip: true,
+        title: d => `${d.category}\nSchools: ${d.schools}\nAvg Age: ${d.age} years\nAvg Enrollment: ${d.enrollment}\nTo Replace: ${d.toReplace} (${d.percentReplace}%)`
+      }),
+      Plot.text(schoolFeatures, {x: "age", y: "enrollment", text: "category", dy: -18, fontSize: 9})
+    ],
+    height: 400,
+    width: 750
+  })}
+  <p class="insight">pK-8 schools have the oldest average age (57 years) and highest replacement rate (25%).</p>
+</div>
+` : ''}
+
+${selectedSections.includes("Construction Timeline") ? html`
+<div class="section">
+  <h2>Construction Timeline</h2>
+  <p class="summary">Peak construction: 1960s saw 116 schools built. Average construction year: <strong>1970</strong></p>
+  ${Plot.plot({
+    marginBottom: 50,
+    x: {label: "Construction Year", tickRotate: -45},
+    y: {label: "Number of Schools", grid: true},
+    marks: [
+      Plot.barY(constructionData, {x: "decade", y: "count", fill: "#2563eb", tip: true}),
+      Plot.ruleY([40], {stroke: "#dc2626", strokeDasharray: "4,4"}),
+      Plot.text([{x: "2020", y: 42}], {x: "x", y: "y", text: ["40-year equipment life"], fill: "#dc2626", fontSize: 10, dy: -5})
+    ],
+    height: 400,
+    width: 900
+  })}
+</div>
+` : ''}
+
+${selectedSections.includes("Environmental Hazards") ? html`
+<div class="section">
+  <h2>Environmental Hazards</h2>
+  <p class="critical">Critical: Asbestos identified but not remediated in <strong>186 schools (31%)</strong></p>
+  ${Plot.plot({
+    marginLeft: 100,
+    x: {label: "Number of Schools", grid: true},
+    y: {label: null},
+    color: {
+      domain: ["Identified & Remediated", "Identified & Not Remediated", "Not Identified", "Unknown"],
+      range: ["#10b981", "#dc2626", "#f59e0b", "#94a3b8"],
+      legend: true
+    },
+    marks: [
+      Plot.barX(hazardStacked, Plot.stackX({
+        x: "value", y: "hazard", fill: "status", order: "order",
+        tip: true, title: d => `${d.hazard}\n${d.status}: ${d.value} schools`
+      }))
+    ],
+    height: 350,
+    width: 900
+  })}
+</div>
+` : ''}
+
+${selectedSections.includes("County Actions") ? html`
+<div class="section">
+  <h2>Expected Actions by County</h2>
+  <p class="summary">Next 10 years: 76% maintained, 19% renovated, 19% face closure/consolidation/replacement</p>
+  ${Plot.plot({
+    marginLeft: 100,
+    x: {label: "Number of Schools", grid: true},
+    y: {label: "County", domain: countyData.map(d => d.county).reverse()},
+    color: {
+      domain: ["Maintain", "Renovate", "Consolidate", "Replace", "Close"],
+      range: ["#2563eb", "#10b981", "#f59e0b", "#f97316", "#dc2626"],
+      legend: true
+    },
+    marks: [
+      Plot.barX(countyStacked, Plot.stackX({
+        x: "value", y: "county", fill: "action", order: "order",
+        tip: true,
+        title: d => {
+          const county = countyData.find(c => c.county === d.county);
+          return `${d.county} County (Total: ${county.total})\n${d.action}: ${d.value}`;
+        }
+      }))
+    ],
+    height: 500,
+    width: 900
+  })}
+  <div class="key-points" style="margin-top: 1.5rem;">
+    <strong>Key Findings:</strong><br>
+    • Penobscot County: Largest challenge (69 schools)<br>
+    • Cumberland County: 94 schools, better funding capacity<br>
+    • Rural counties: Limited financial capacity
+  </div>
+</div>
+` : ''}
+
+
+${selectedSections.includes("Historical Context") ? html`
+<div class="section">
+  <h2>The Sinclair Act Legacy</h2>
+  
+  ${Plot.plot({
+    width: 900,
+    height: 250,
+    marginTop: 60,
+    marginBottom: 60,
+    marginLeft: 40,
+    marginRight: 40,
+    x: {domain: [1950, 2040], label: "Year", tickFormat: d => d},
+    y: {domain: [0, 3], label: null, axis: null},
+    marks: [
+      Plot.rect(sinclairEras, {
+        x1: "start", x2: "end", y1: 0, y2: 3,
+        fill: "color", fillOpacity: 0.15,
+        tip: true,
+        title: d => `${d.label}\n${d.start}-${d.end}\n\n${d.desc}`
+      }),
+      Plot.text(sinclairEras, {
+        x: d => (d.start + d.end) / 2, y: 2.5,
+        text: "label", fontSize: 12, fontWeight: "600"
+      }),
+      Plot.ruleY([1.5], {stroke: "#334155", strokeWidth: 3}),
+      Plot.ruleX(sinclairData, {
+        x: "year", y1: 1.3, y2: 1.7,
+        stroke: d => d.type === "crisis" ? "#dc2626" : d.type === "future" ? "#f59e0b" : "#2563eb",
+        strokeWidth: 3
+      }),
+      Plot.dot(sinclairData, {
+        x: "year", y: 1.5,
+        r: 8,
+        fill: d => d.type === "crisis" ? "#dc2626" : d.type === "future" ? "#f59e0b" : "#2563eb",
+        tip: true,
+        title: d => `${d.year}: ${d.event}\n\n${d.detail}`
+      }),
+      Plot.text(sinclairData, {
+        x: "year", y: d => d.type === "peak" || d.type === "crisis" ? 0.8 : 0.9,
+        text: "event",
+        fontSize: 11,
+        fontWeight: "500",
+        lineAnchor: "bottom"
+      }),
+      Plot.text([{x: 2018, y: 0.3}], {
+        x: "x", y: "y",
+        text: ["50-60 year cycle | 10 years of change ahead"],
+        fontSize: 13,
+        fontWeight: "600",
+        fill: "#1e40af",
+        fontStyle: "italic"
+      })
+    ]
+  })}
+  
+  <div style="margin-top: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #2563eb;">
+    <p style="margin: 0 0 1rem; font-size: 1rem; line-height: 1.7; color: #334155;">
+      The Sinclair Act of 1957 consolidated Maine's schools for efficiency during a period of enrollment growth. Those buildings, now averaging 54 years old, face a second consolidation wave—not from growth, but from obsolescence. The infrastructure crisis is forcing the same solution the original act provided, creating a 50-60 year cycle.
+    </p>
+    <p style="margin: 0; font-size: 0.95rem; line-height: 1.7; color: #475569; font-style: italic;">
+      <strong>Hover over the timeline</strong> to explore key events and eras. The next decade will see 114 schools close or consolidate as buildings reach the end of their functional life.
+    </p>
+  </div>
+</div>
+` : ''}
+</div>`
+```
 
 <style>
-  body, main {
-    max-width: 1400px;
+  @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;500;600&display=swap');
+
+  body {
+    font-family: 'Crimson Pro', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+    color: #1a2332;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: 0 1rem;
-    text-align: center;
+    padding: 2rem;
   }
 
-  .executive-summary {
-    background: #5b7ec8;
+  .hero {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
     color: white;
-    padding: 2.5rem 2rem;
-    border-radius: 16px;
-    margin: 2rem auto;
-    max-width: 1000px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-    text-align: center;
-  }
-
-  .executive-summary h1 {
-    margin: 0 0 0.5rem 0;
-    font-size: 2.5rem;
-    color: white;
-    text-align: center;
-  }
-
-  .subtitle-white {
-    font-size: 1.2rem;
-    color: rgba(255,255,255,0.9);
-    font-style: italic;
-    margin: 0 0 2rem 0;
-    text-align: center;
-  }
-
-  .executive-summary h3 {
-    margin: 2rem 0 1rem 0;
-    font-size: 2rem;
-    color: white;
-  }
-
-  .executive-summary > p {
-    font-size: 1.1rem;
-    line-height: 1.7;
     margin-bottom: 2rem;
-    color: rgba(255,255,255,0.95);
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
   }
 
-  .summary-stats {
+  .hero h1 {
+    margin: 0 0 0.25rem;
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+
+  .hero-subtitle {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    font-weight: 300;
+  }
+
+  .hero-stats {
     display: flex;
-    justify-content: center;
-    gap: 3rem;
-    margin: 2rem 0;
-    flex-wrap: wrap;
+    justify-content: space-around;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(255,255,255,0.2);
+    border-bottom: 1px solid rgba(255,255,255,0.2);
   }
 
-  .summary-stat-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
+  .stat {
+    text-align: center;
   }
 
-  .summary-number {
-    font-size: 3.5rem;
-    font-weight: bold;
-    color: #FFD700;
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 300;
+    color: #fbbf24;
     line-height: 1;
   }
 
-  .summary-label {
-    font-size: 0.95rem;
+  .stat-label {
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin-top: 0.35rem;
+  }
+
+  .executive-summary {
+    background: rgba(255,255,255,0.1);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .executive-summary h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fbbf24;
+  }
+
+  .executive-summary p {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
     color: rgba(255,255,255,0.9);
-    max-width: 200px;
-    line-height: 1.3;
+    line-height: 1.5;
   }
 
-  .summary-cta {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    margin-top: 2rem;
+  .executive-summary p:last-child {
     margin-bottom: 0;
-    padding-top: 2rem;
-    border-top: 2px solid rgba(255,255,255,0.3);
-    color: rgba(255,255,255,0.95);
   }
 
-  .section-container {
+  .section {
     background: white;
-    border: 3px solid;
-    border-radius: 12px;
     padding: 2rem;
-    margin: 2rem auto;
-    max-width: 1200px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-radius: 8px;
+    border: 2px solid #3b82f6;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
 
-  .section-container.infra-stats { border-color: #3498db; }
-  .section-container.age-dist { border-color: #9b59b6; }
-  .section-container.school-features { border-color: #e74c3c; }
-  .section-container.construction { border-color: #f39c12; }
-  .section-container.hazards { border-color: #16a085; }
-  .section-container.county-actions { border-color: #2ecc71; }
-  .section-container.history { border-color: #e67e22; }
-
-  .section-container h2 {
-    margin-top: 0;
-    color: #2c3e50;
+  .section h2 {
+    margin: 0 0 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: #1e40af;
   }
 
-  .section-container h3 {
-    color: #2c3e50;
+  .summary {
+    font-size: 1rem;
+    color: #4b5563;
+    margin-bottom: 1.5rem;
   }
 
-  .section-container h4 {
-    color: #2c3e50;
+  .critical {
+    font-size: 1rem;
+    color: #dc2626;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
   }
 
-  .legacy-comparison {
+  .insight {
+    font-size: 0.95rem;
+    color: #4b5563;
+    line-height: 1.6;
+    margin-top: 1.5rem;
+    font-style: italic;
+  }
+
+  .key-points {
+    font-size: 0.95rem;
+    color: #4b5563;
+    line-height: 1.8;
+    margin-top: 1.5rem;
+  }
+
+  .timeline-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 1.5rem;
     margin: 2rem 0;
-    text-align: left;
   }
 
-  .legacy-era {
+  .timeline-card {
     background: white;
     border: 3px solid;
     border-radius: 12px;
@@ -606,57 +527,30 @@ const driverData = [
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
   }
 
-  .legacy-era.era-1 { border-color: #3498db; }
-  .legacy-era.era-2 { border-color: #e74c3c; }
-  .legacy-era.era-3 { border-color: #f39c12; }
+  .timeline-card.era-1 { border-color: #2563eb; background: #eff6ff; }
+  .timeline-card.era-2 { border-color: #dc2626; background: #fef2f2; }
+  .timeline-card.era-3 { border-color: #f59e0b; background: #fffbeb; }
 
-  .legacy-era h4 {
-    margin-top: 0;
-    font-size: 1.2rem;
-    color: #2c3e50;
+  .timeline-card h3 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a2332;
   }
 
-  .legacy-era p {
-    margin: 0.5rem 0;
-    color: #555;
+  .card-content {
+    font-size: 0.9rem;
+    color: #4b5563;
+    line-height: 1.8;
   }
 
-  .legacy-era .action {
-    font-weight: bold;
-    color: #2c3e50;
+  .outcome {
+    font-weight: 600;
+    margin-top: 0.5rem;
+    font-size: 1rem;
   }
 
-  .legacy-era .action.crisis {
-    color: #e74c3c;
-  }
-
-  .legacy-era .outcome {
-    font-weight: bold;
-    font-size: 1.05rem;
-    margin-top: 1rem;
-  }
-
-  .legacy-era .outcome.success { color: #2ecc71; }
-  .legacy-era .outcome.crisis { color: #e74c3c; }
-  .legacy-era .outcome.warning { color: #f39c12; }
-
-  ul, ol {
-    text-align: left;
-    max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  p {
-    text-align: left;
-    max-width: 900px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .section-container p,
-  .section-container ul,
-  .section-container ol {
-    text-align: left;
-  }
+  .outcome.success { color: #10b981; }
+  .outcome.crisis { color: #dc2626; }
+  .outcome.warning { color: #f59e0b; }
 </style>
