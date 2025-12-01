@@ -2,8 +2,6 @@
 title: Maine School Infrastructure
 ---
 
-# Maine School Infrastructure Crisis
-
 ```js
 const palette = {
   color1: "#700A97",
