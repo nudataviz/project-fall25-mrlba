@@ -4,32 +4,40 @@ title: Maine School Infrastructure
 
 # Maine School Infrastructure Crisis
 
-<div class="hero">
-  <h1>Maine School Infrastructure Crisis</h1>
-  <p class="hero-subtitle">Three Simultaneous Challenges Creating Unprecedented Opportunity</p>
-  
-  <div class="hero-stats">
-    <div class="stat">
-      <div class="stat-number">68%</div>
-      <div class="stat-label">Schools exceed 40-year life expectancy</div>
-    </div>
-    <div class="stat">
-      <div class="stat-number">186</div>
-      <div class="stat-label">Schools with unremediated asbestos</div>
-    </div>
-    <div class="stat">
-      <div class="stat-number">114</div>
-      <div class="stat-label">Schools closing in next decade</div>
-    </div>
-  </div>
+```js
+const palette = {
+  color1: "#700A97",
+  color2: "#A000C6",
+  color3: "#b6a4f5a6",
+  color4: "#FE5803",
+  color5: "#FD9404",
+  color6: "#1A1AEB"
+};
 
-  <div class="executive-summary">
-    <h2>Executive Summary</h2>
-    <p>Maine faces a converging infrastructure crisis that presents unprecedented opportunities for strategic intervention. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.</p>
-    <p>The Maine Redevelopment Land Bank Authority (MRLBA) can lead strategic land acquisition, environmental remediation, community revitalization, and policy innovation to transform this crisis into opportunity. Select topics below to explore detailed background information.</p>
+```
+
+# Maine School Infrastructure Crisis
+
+Three Simultaneous Challenges Creating Unprecedented Opportunity
+
+<div class="hero-stats">
+  <div class="stat">
+    <div class="stat-number">68%</div>
+    <div class="stat-label">Schools exceed 40-year life expectancy</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">186</div>
+    <div class="stat-label">Schools with unremediated asbestos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-number">114</div>
+    <div class="stat-label">Schools closing in next decade</div>
   </div>
 </div>
 
+Maine faces a converging infrastructure crisis that presents unprecedented opportunities for strategic intervention. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.
+
+The Maine Redevelopment Land Bank Authority (MRLBA) can lead strategic land acquisition, environmental remediation, community revitalization, and policy innovation to transform this crisis into opportunity. Select topics below to explore detailed background information.
 
 ---
 ```js
@@ -130,15 +138,13 @@ const sinclairData = [
 ];
 
 const sinclairEras = [
-  {start: 1957, end: 1980, label: "Consolidation\n(Growth)", color: "#2563eb",
+  {start: 1957, end: 1980, label: "Consolidation\n(Growth)", color: palette.color5,
    desc: "23 years of aggressive school construction driven by enrollment growth and efficiency goals."},
-  {start: 1980, end: 2025, label: "Maintenance\n(Decline)", color: "#dc2626",
+  {start: 1980, end: 2025, label: "Maintenance\n(Decline)", color: palette.color3,
    desc: "45 years of aging infrastructure with inadequate reinvestment. The consolidated schools now need consolidation."},
-  {start: 2025, end: 2035, label: "Second Wave\n(Obsolescence)", color: "#f59e0b",
+  {start: 2025, end: 2035, label: "Second Wave\n(Obsolescence)", color: palette.color4,
    desc: "10 years of forced action as physical infrastructure becomes untenable, echoing the original Sinclair Act."}
 ];
-
-
 ```
 
 ---
@@ -153,29 +159,9 @@ ${selectedSections.includes("Infrastructure Statistics") ? html`
     x: {label: "Years", grid: true, domain: [0, 70]},
     y: {label: null},
     marks: [
-      Plot.barX(comparisonStats, {
-        x: "benchmark", 
-        y: "metric", 
-        fill: "#cbd5e1", 
-        fillOpacity: 0.5
-      }),
-      Plot.barX(comparisonStats, {
-        x: "value", 
-        y: "metric", 
-        fill: "#2563eb",
-        tip: true,
-        title: d => `${d.metric}\nActual: ${d.value} years\nBenchmark: ${d.benchmark} years\nStatus: ${d.status}`
-      }),
-      Plot.text(comparisonStats, {
-        x: d => d.value + 5, 
-        y: "metric", 
-        text: "status", 
-        dx: 15,
-        textAnchor: "start",
-        fill: "#dc2626", 
-        fontSize: 11, 
-        fontWeight: "bold"
-      })
+      Plot.barX(comparisonStats, {x: "benchmark", y: "metric", fill: "#cbd5e1", fillOpacity: 0.5}),
+      Plot.barX(comparisonStats, {x: "value", y: "metric", fill: palette.color5, tip: true, title: d => `${d.metric}\nActual: ${d.value} years\nBenchmark: ${d.benchmark} years\nStatus: ${d.status}`}),
+      Plot.text(comparisonStats, {x: d => d.value + 5, y: "metric", text: "status", dx: 15, textAnchor: "start", fill: palette.color1, fontSize: 11, fontWeight: "bold"})
     ],
     height: 200,
     width: 800
@@ -192,7 +178,7 @@ ${selectedSections.includes("Age Distribution") ? html`
     marginLeft: 180,
     x: {label: "Number of Schools", grid: true},
     y: {label: null},
-    color: {scheme: "Blues", legend: false},
+    color: {domain: [10, 33], range: [palette.color3, palette.color6], legend: false},
     marks: [
       Plot.barX(ageData, {x: "schools", y: "category", fill: "percent", tip: true, title: d => `${d.schools} schools (${d.percent}%)`}),
       Plot.text(ageData, {x: "schools", y: "category", text: d => `${d.schools} (${d.percent}%)`, dx: 15, textAnchor: "start"})
@@ -221,11 +207,7 @@ ${selectedSections.includes("Grade Range Analysis") ? html`
     color: {label: "Grade Range", legend: true},
     r: {range: [5, 25]},
     marks: [
-      Plot.dot(schoolFeatures, {
-        x: "age", y: "enrollment", fill: "category", r: "schools",
-        tip: true,
-        title: d => `${d.category}\nSchools: ${d.schools}\nAvg Age: ${d.age} years\nAvg Enrollment: ${d.enrollment}\nTo Replace: ${d.toReplace} (${d.percentReplace}%)`
-      }),
+      Plot.dot(schoolFeatures, {x: "age", y: "enrollment", fill: "category", r: "schools", tip: true, title: d => `${d.category}\nSchools: ${d.schools}\nAvg Age: ${d.age} years\nAvg Enrollment: ${d.enrollment}\nTo Replace: ${d.toReplace} (${d.percentReplace}%)`}),
       Plot.text(schoolFeatures, {x: "age", y: "enrollment", text: "category", dy: -18, fontSize: 9})
     ],
     height: 400,
@@ -244,9 +226,9 @@ ${selectedSections.includes("Construction Timeline") ? html`
     x: {label: "Construction Year", tickRotate: -45},
     y: {label: "Number of Schools", grid: true},
     marks: [
-      Plot.barY(constructionData, {x: "decade", y: "count", fill: "#2563eb", tip: true}),
-      Plot.ruleY([40], {stroke: "#dc2626", strokeDasharray: "4,4"}),
-      Plot.text([{x: "2020", y: 42}], {x: "x", y: "y", text: ["40-year equipment life"], fill: "#dc2626", fontSize: 10, dy: -5})
+      Plot.barY(constructionData, {x: "decade", y: "count", fill: palette.color5, tip: true}),
+      Plot.ruleY([40], {stroke: palette.color3, strokeDasharray: "4,4"}),
+      Plot.text([{x: "2020", y: 42}], {x: "x", y: "y", text: ["40-year equipment life"], fill: palette.color3, fontSize: 10, dy: -5})
     ],
     height: 400,
     width: 900
@@ -264,14 +246,11 @@ ${selectedSections.includes("Environmental Hazards") ? html`
     y: {label: null},
     color: {
       domain: ["Identified & Remediated", "Identified & Not Remediated", "Not Identified", "Unknown"],
-      range: ["#10b981", "#dc2626", "#f59e0b", "#94a3b8"],
+      range: [palette.color6, palette.color3, palette.color4, palette.color2],
       legend: true
     },
     marks: [
-      Plot.barX(hazardStacked, Plot.stackX({
-        x: "value", y: "hazard", fill: "status", order: "order",
-        tip: true, title: d => `${d.hazard}\n${d.status}: ${d.value} schools`
-      }))
+      Plot.barX(hazardStacked, Plot.stackX({x: "value", y: "hazard", fill: "status", order: "order", tip: true, title: d => `${d.hazard}\n${d.status}: ${d.value} schools`}))
     ],
     height: 350,
     width: 900
@@ -289,18 +268,14 @@ ${selectedSections.includes("County Actions") ? html`
     y: {label: "County", domain: countyData.map(d => d.county).reverse()},
     color: {
       domain: ["Maintain", "Renovate", "Consolidate", "Replace", "Close"],
-      range: ["#2563eb", "#10b981", "#f59e0b", "#f97316", "#dc2626"],
+      range: [palette.color5, palette.color6, palette.color4, palette.color2, palette.color3],
       legend: true
     },
     marks: [
-      Plot.barX(countyStacked, Plot.stackX({
-        x: "value", y: "county", fill: "action", order: "order",
-        tip: true,
-        title: d => {
-          const county = countyData.find(c => c.county === d.county);
-          return `${d.county} County (Total: ${county.total})\n${d.action}: ${d.value}`;
-        }
-      }))
+      Plot.barX(countyStacked, Plot.stackX({x: "value", y: "county", fill: "action", order: "order", tip: true, title: d => {
+        const county = countyData.find(c => c.county === d.county);
+        return `${d.county} County (Total: ${county.total})\n${d.action}: ${d.value}`;
+      }}))
     ],
     height: 500,
     width: 900
@@ -313,7 +288,6 @@ ${selectedSections.includes("County Actions") ? html`
   </div>
 </div>
 ` : ''}
-
 
 ${selectedSections.includes("Historical Context") ? html`
 <div class="section">
@@ -329,52 +303,21 @@ ${selectedSections.includes("Historical Context") ? html`
     x: {domain: [1950, 2040], label: "Year", tickFormat: d => d},
     y: {domain: [0, 3], label: null, axis: null},
     marks: [
-      Plot.rect(sinclairEras, {
-        x1: "start", x2: "end", y1: 0, y2: 3,
-        fill: "color", fillOpacity: 0.15,
-        tip: true,
-        title: d => `${d.label}\n${d.start}-${d.end}\n\n${d.desc}`
-      }),
-      Plot.text(sinclairEras, {
-        x: d => (d.start + d.end) / 2, y: 2.5,
-        text: "label", fontSize: 12, fontWeight: "600"
-      }),
+      Plot.rect(sinclairEras, {x1: "start", x2: "end", y1: 0, y2: 3, fill: "color", fillOpacity: 0.15, tip: true, title: d => `${d.label}\n${d.start}-${d.end}\n\n${d.desc}`}),
+      Plot.text(sinclairEras, {x: d => (d.start + d.end) / 2, y: 2.5, text: "label", fontSize: 12, fontWeight: "600"}),
       Plot.ruleY([1.5], {stroke: "#334155", strokeWidth: 3}),
-      Plot.ruleX(sinclairData, {
-        x: "year", y1: 1.3, y2: 1.7,
-        stroke: d => d.type === "crisis" ? "#dc2626" : d.type === "future" ? "#f59e0b" : "#2563eb",
-        strokeWidth: 3
-      }),
-      Plot.dot(sinclairData, {
-        x: "year", y: 1.5,
-        r: 8,
-        fill: d => d.type === "crisis" ? "#dc2626" : d.type === "future" ? "#f59e0b" : "#2563eb",
-        tip: true,
-        title: d => `${d.year}: ${d.event}\n\n${d.detail}`
-      }),
-      Plot.text(sinclairData, {
-        x: "year", y: d => d.type === "peak" || d.type === "crisis" ? 0.8 : 0.9,
-        text: "event",
-        fontSize: 11,
-        fontWeight: "500",
-        lineAnchor: "bottom"
-      }),
-      Plot.text([{x: 2018, y: 0.3}], {
-        x: "x", y: "y",
-        text: ["50-60 year cycle | 10 years of change ahead"],
-        fontSize: 13,
-        fontWeight: "600",
-        fill: "#1e40af",
-        fontStyle: "italic"
-      })
+      Plot.ruleX(sinclairData, {x: "year", y1: 1.3, y2: 1.7, stroke: d => d.type === "crisis" ? palette.color3 : d.type === "future" ? palette.color4 : palette.color5, strokeWidth: 3}),
+      Plot.dot(sinclairData, {x: "year", y: 1.5, r: 8, fill: d => d.type === "crisis" ? palette.color3 : d.type === "future" ? palette.color4 : palette.color5, tip: true, title: d => `${d.year}: ${d.event}\n\n${d.detail}`}),
+      Plot.text(sinclairData, {x: "year", y: d => d.type === "peak" || d.type === "crisis" ? 0.8 : 0.9, text: "event", fontSize: 11, fontWeight: "500", lineAnchor: "bottom"}),
+      Plot.text([{x: 2018, y: 0.3}], {x: "x", y: "y", text: ["50-60 year cycle | 10 years of change ahead"], fontSize: 13, fontWeight: "600", fill: palette.color6, fontStyle: "italic"})
     ]
   })}
   
-  <div style="margin-top: 2rem; padding: 1.5rem; background: #f8fafc; border-radius: 8px; border-left: 4px solid #2563eb;">
-    <p style="margin: 0 0 1rem; font-size: 1rem; line-height: 1.7; color: #334155;">
+  <div style="margin-top: 2rem; padding: 1.5rem; background: var(--theme-background-alt); border-radius: 8px; border-left: 4px solid ${palette.color5};">
+    <p style="margin: 0 0 1rem; font-size: 1rem; line-height: 1.7; color: var(--theme-foreground);">
       The Sinclair Act of 1957 consolidated Maine's schools for efficiency during a period of enrollment growth. Those buildings, now averaging 54 years old, face a second consolidation wave—not from growth, but from obsolescence. The infrastructure crisis is forcing the same solution the original act provided, creating a 50-60 year cycle.
     </p>
-    <p style="margin: 0; font-size: 0.95rem; line-height: 1.7; color: #475569; font-style: italic;">
+    <p style="margin: 0; font-size: 0.95rem; line-height: 1.7; color: var(--theme-foreground-faint); font-style: italic;">
       <strong>Hover over the timeline</strong> to explore key events and eras. The next decade will see 114 schools close or consolidate as buildings reach the end of their functional life.
     </p>
   </div>
@@ -388,42 +331,20 @@ ${selectedSections.includes("Historical Context") ? html`
 
   body {
     font-family: 'Crimson Pro', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
-    color: #1a2332;
+    color: var(--theme-foreground);
     max-width: 1200px;
     margin: 0 auto;
     padding: 2rem;
-  }
-
-  .hero {
-    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
-    padding: 1.5rem 2rem;
-    border-radius: 12px;
-    color: white;
-    margin-bottom: 2rem;
-    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.3);
-  }
-
-  .hero h1 {
-    margin: 0 0 0.25rem;
-    font-size: 1.5rem;
-    font-weight: 500;
-  }
-
-  .hero-subtitle {
-    margin: 0 0 1rem;
-    font-size: 0.9rem;
-    opacity: 0.9;
-    font-weight: 300;
   }
 
   .hero-stats {
     display: flex;
     justify-content: space-around;
     gap: 2rem;
-    margin-bottom: 1.5rem;
-    padding: 1rem 0;
-    border-top: 1px solid rgba(255,255,255,0.2);
-    border-bottom: 1px solid rgba(255,255,255,0.2);
+    margin: 2rem 0;
+    padding: 1.5rem 0;
+    border-top: 2px solid rgba(0,0,0,0.1);
+    border-bottom: 2px solid rgba(0,0,0,0.1);
   }
 
   .stat {
@@ -433,73 +354,49 @@ ${selectedSections.includes("Historical Context") ? html`
   .stat-number {
     font-size: 2rem;
     font-weight: 300;
-    color: #fbbf24;
+    color: var(--theme-foreground);
     line-height: 1;
   }
 
   .stat-label {
-    font-size: 0.75rem;
-    opacity: 0.85;
+    font-size: 0.85rem;
+    opacity: 0.7;
     margin-top: 0.35rem;
   }
 
-  .executive-summary {
-    background: rgba(255,255,255,0.1);
-    padding: 1rem 1.25rem;
-    border-radius: 6px;
-    border: 1px solid rgba(255,255,255,0.15);
-  }
-
-  .executive-summary h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-    font-weight: 500;
-    color: #fbbf24;
-  }
-
-  .executive-summary p {
-    margin: 0 0 0.5rem;
-    font-size: 0.85rem;
-    color: rgba(255,255,255,0.9);
-    line-height: 1.5;
-  }
-
-  .executive-summary p:last-child {
-    margin-bottom: 0;
-  }
-
   .section {
-    background: white;
+    background: var(--theme-background);
     padding: 2rem;
     border-radius: 8px;
-    border: 2px solid #3b82f6;
+    border: 2px solid var(--theme-foreground-faintest);
     margin-bottom: 2rem;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
 
+  
   .section h2 {
     margin: 0 0 1.5rem;
     font-size: 1.75rem;
     font-weight: 500;
-    color: #1e40af;
+    color: var(--theme-foreground);
   }
 
   .summary {
     font-size: 1rem;
-    color: #4b5563;
+    color: var(--theme-foreground);
     margin-bottom: 1.5rem;
   }
 
   .critical {
     font-size: 1rem;
-    color: #dc2626;
+    color: var(--theme-foreground);
     font-weight: 500;
     margin-bottom: 1.5rem;
   }
 
   .insight {
     font-size: 0.95rem;
-    color: #4b5563;
+    color: var(--theme-foreground-faint);
     line-height: 1.6;
     margin-top: 1.5rem;
     font-style: italic;
@@ -507,7 +404,7 @@ ${selectedSections.includes("Historical Context") ? html`
 
   .key-points {
     font-size: 0.95rem;
-    color: #4b5563;
+    color: var(--theme-foreground);
     line-height: 1.8;
     margin-top: 1.5rem;
   }
@@ -527,9 +424,9 @@ ${selectedSections.includes("Historical Context") ? html`
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
   }
 
-  .timeline-card.era-1 { border-color: #2563eb; background: #eff6ff; }
-  .timeline-card.era-2 { border-color: #dc2626; background: #fef2f2; }
-  .timeline-card.era-3 { border-color: #f59e0b; background: #fffbeb; }
+  .timeline-card.era-1 { border-color: #0044FB; background: white; }
+  .timeline-card.era-2 { border-color: #FE5803; background: white; }
+  .timeline-card.era-3 { border-color: #FD9404; background: white; }
 
   .timeline-card h3 {
     margin: 0 0 1rem;
@@ -550,7 +447,7 @@ ${selectedSections.includes("Historical Context") ? html`
     font-size: 1rem;
   }
 
-  .outcome.success { color: #10b981; }
-  .outcome.crisis { color: #dc2626; }
-  .outcome.warning { color: #f59e0b; }
+  .outcome.success { color: #1a2332; }
+  .outcome.crisis { color: #1a2332; }
+  .outcome.warning { color: #1a2332; }
 </style>
