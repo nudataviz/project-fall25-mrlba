@@ -1,79 +1,93 @@
-# MaineViz
-
-Data files in shared folder in OneDrive: https://northeastern-my.sharepoint.com/shared?id=%2Fpersonal%2Fd%5Fkoloski%5Fnortheastern%5Fedu%2FDocuments%2FMRLBA%2DTolemi%2DRoux%2DXfer&listurl=%2Fpersonal%2Fd%5Fkoloski%5Fnortheastern%5Fedu%2FDocuments
-
-Folder with relevant file: MRLBA-Tolemi-Roux-Xfer/asset_cejst_additionalchars_demographics_supplemental_tables.zip
-
-MRLBA-Tolemi-Roux-Xfer/asset_master_table.zip/asset_master_table/asset.csv
-
-
-
-Folder is from Dan Koloski, called MRLBA-Tolemi-Roux-Xfer
-
-[Instructions](https://discuss.python.org/t/how-to-convert-a-csv-file-to-parquet-without-rle-dictionary-encoding-error-message/18786) to create parquet files in python:
-```python
-import pandas as pd
-df = pd.read_csv("me_maine_redevelopment_land_bank_epa_brownfield_sites_86314_base.csv") 
-df.to_parquet("brownfield.parquet")
-
-df = pd.read_csv("asset.csv") 
-df.to_parquet("asset.parquet")
-```
-
-This is an [Observable Framework](https://observablehq.com/framework/) app. To install the required dependencies, run:
-
-```
+# Maine School Closure Risk Assessment
+ 
+**Interactive tool identifying Maine schools at highest risk of closure in the next 1-5 years**
+---
+ 
+## What This Tool Does
+ 
+Predicts which Maine schools are likely to close by analyzing:
+- Enrollment trends and school size
+- Local child population changes
+- Economic distress indicators
+- Geographic isolation and consolidation pressure
+ 
+**Output:** Ranked list of high-risk schools with acquisition timing recommendations for MRLBA (Maine Redevelopment Land Bank Authority)
+ 
+## How to Use
+ 
+### View the Dashboard
+```bash
+git clone https://github.com/nudataviz/project-fall25-RachelSchoenberg.git
+cd MaineViz
 npm install
-```
-
-Then, to start the local preview server, run:
-
-```
 npm run dev
 ```
-
-Then visit <http://localhost:3000> to preview your app.
-
-For more, see <https://observablehq.com/framework/getting-started>.
-
-## Project structure
-
-A typical Framework project looks like this:
-
-```ini
-.
-├─ src
-│  ├─ components
-│  │  └─ timeline.js           # an importable module
-│  ├─ data
-│  │  ├─ launches.csv.js       # a data loader
-│  │  └─ events.json           # a static data file
-│  ├─ example-dashboard.md     # a page
-│  ├─ example-report.md        # another page
-│  └─ index.md                 # the home page
-├─ .gitignore
-├─ observablehq.config.js      # the app config file
-├─ package.json
-└─ README.md
+Open browser to `http://localhost:3000`
+ 
+### Navigate the Tool
+- **Home**: Overview and key findings
+- **High-Risk Schools Report**: Complete ranked list with risk scores and factors
+- **Methodology**: Data sources and risk scoring details
+ 
+### Interpret Risk Scores
+- **CRITICAL (65-100)**: Likely closure in 1-3 years. Begin due diligence
+- **HIGH (45-64)**: Likely closure in 3-5 years. Monitor and build relationships
+- **Risk Factors**: Each school shows specific vulnerabilities (e.g., "Very small elementary (42 students)", "Sharp child pop decline (-28%)")
+ 
+---
+ 
+## Problem We're Solving
+ 
+MRLBA acquires vacant properties for redevelopment but had **no systematic way to identify schools before they close**. By the time closures are announced, acquisition opportunities are often missed. This tool enables proactive positioning.
+ 
+## Key Findings
+ 
+- **${CRITICAL_COUNT} schools** at CRITICAL risk
+- **${HIGH_COUNT} schools** at HIGH risk
+- Rural elementary schools <50 students face highest closure probability
+- Child population declined 20%+ in highest-risk census tracts
+ 
+## Data Sources
+ 
+- **NCES**: School enrollment, demographics, locations (2017-2023)
+- **US Census**: Tract-level child population trends (10-year historical)
+- **Maine DOE**: Historical school closures database
+- **EPA**: Environmental contamination sites
+ 
+## Technology
+ 
+- **Observable Framework** - Interactive visualization platform
+- **D3.js** - Custom charts and maps
+- **Risk Model** - Multi-factor weighted scoring (0-100 scale)
+ 
+## Repository Structure
 ```
-
-**`src`** - This is the “source root” — where your source files live. Pages go here. Each page is a Markdown file. Observable Framework uses [file-based routing](https://observablehq.com/framework/project-structure#routing), which means that the name of the file controls where the page is served. You can create as many pages as you like. Use folders to organize your pages.
-
-**`src/index.md`** - This is the home page for your app. You can have as many additional pages as you’d like, but you should always have a home page, too.
-
-**`src/data`** - You can put [data loaders](https://observablehq.com/framework/data-loaders) or static data files anywhere in your source root, but we recommend putting them here.
-
-**`src/components`** - You can put shared [JavaScript modules](https://observablehq.com/framework/imports) anywhere in your source root, but we recommend putting them here. This helps you pull code out of Markdown files and into JavaScript modules, making it easier to reuse code across pages, write tests and run linters, and even share code with vanilla web applications.
-
-**`observablehq.config.js`** - This is the [app configuration](https://observablehq.com/framework/config) file, such as the pages and sections in the sidebar navigation, and the app’s title.
-
-## Command reference
-
-| Command           | Description                                              |
-| ----------------- | -------------------------------------------------------- |
-| `npm install`            | Install or reinstall dependencies                        |
-| `npm run dev`        | Start local preview server                               |
-| `npm run build`      | Build your static site, generating `./dist`              |
-| `npm run deploy`     | Deploy your app to Observable                            |
-| `npm run clean`      | Clear the local data loader cache                        |
-| `npm run observable` | Run commands like `observable help`                      |
+MaineViz/
+├── src/
+│   ├── index.md                   # Dashboard home + interactive map
+│   ├── Risk_Assessment.md         # MRLBA risk report
+|   ├── Background_Info.md         # Risk report background information
+│   └── Methodology_Citations.md   # Documentation
+└── data/
+    ├── demographics.csv           
+    ├── school_enrollment_timeseries.csv
+    ├── epa_sites.csv
+    └── tract_child_population.csv
+```
+ 
+## Team
+ 
+**CS7250 Information Visualization - Fall 2025**
+ 
+| Name | Role |
+|------|------|
+| Rachel Schoenberg | Team Lead |
+| Cody Snow | Member |
+| Hardik Bishnoi | Member |
+ 
+**Stakeholders:** Jen Litteral & Dan Black (Maine Redevelopment Land Bank Authority)
+ 
+---
+ 
+**Institution:** The Roux Institute  
+**Course:** CS7250 Information Visualization: Theory & Applications with Philip Bogdon
