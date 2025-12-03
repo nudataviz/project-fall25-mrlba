@@ -1,20 +1,29 @@
 ---
-title: Maine School Infrastructure
+title: Maine School Infrastructure Background Information
 ---
-
 ```js
 const palette = {
-  color1: "#700A97",
-  color2: "#A000C6",
-  color3: "#b6a4f5a6",
-  color4: "#FE5803",
-  color5: "#FD9404",
-  color6: "#1A1AEB"
+  color1: "#FBB4AE", // Pastel red
+  color2: "#B3CDE3", // Pastel blue
+  color3: "#E6F5C9", // Pastel green
+  color4: "#DECBE4", // Pastel purple
+  color5: "#FED9A6", // Pastel orange
+  color6: "#FDDAEC", // Pastel pink
+  color7: "#B3E2CD"  // Pastel teal
 };
 
+const sectionColors = {
+  "Infrastructure Statistics": palette.color1,
+  "Age Distribution": palette.color2,
+  "Grade Range Analysis": palette.color3,
+  "Construction Timeline": palette.color4,
+  "Environmental Hazards": palette.color5,
+  "County Actions": palette.color6,
+  "Historical Context": palette.color7
+};
 ```
 
-# Maine School Infrastructure Crisis
+# Maine School Infrastructure Crisis Background Information
 
 Three Simultaneous Challenges Creating Unprecedented Opportunity
 
@@ -149,8 +158,8 @@ const sinclairEras = [
 ```js
 html`<div>
 ${selectedSections.includes("Infrastructure Statistics") ? html`
-<div class="section">
-  <h2>Key Infrastructure Statistics</h2>
+<div class="section" style="border: 5px solid ${sectionColors["Infrastructure Statistics"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">Key Infrastructure Statistics</h2>
   ${Plot.plot({
     marginLeft: 220,
     marginRight: 100,
@@ -158,8 +167,8 @@ ${selectedSections.includes("Infrastructure Statistics") ? html`
     y: {label: null},
     marks: [
       Plot.barX(comparisonStats, {x: "benchmark", y: "metric", fill: "#cbd5e1", fillOpacity: 0.5}),
-      Plot.barX(comparisonStats, {x: "value", y: "metric", fill: palette.color5, tip: true, title: d => `${d.metric}\nActual: ${d.value} years\nBenchmark: ${d.benchmark} years\nStatus: ${d.status}`}),
-      Plot.text(comparisonStats, {x: d => d.value + 5, y: "metric", text: "status", dx: 15, textAnchor: "start", fill: palette.color1, fontSize: 11, fontWeight: "bold"})
+      Plot.barX(comparisonStats, {x: "value", y: "metric", fill: sectionColors["Infrastructure Statistics"], tip: true, title: d => `${d.metric}\nActual: ${d.value} years\nBenchmark: ${d.benchmark} years\nStatus: ${d.status}`}),
+      Plot.text(comparisonStats, {x: d => d.value + 5, y: "metric", text: "status", dx: 15, textAnchor: "start", fill: "#1a2332", fontSize: 11, fontWeight: "bold"})
     ],
     height: 200,
     width: 800
@@ -169,14 +178,14 @@ ${selectedSections.includes("Infrastructure Statistics") ? html`
 ` : ''}
 
 ${selectedSections.includes("Age Distribution") ? html`
-<div class="section">
-  <h2>School Age Distribution</h2>
+<div class="section" style="border: 5px solid ${sectionColors["Age Distribution"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">School Age Distribution</h2>
   <p class="summary">594 public school buildings with average age of <strong>54 years</strong></p>
   ${Plot.plot({
     marginLeft: 180,
     x: {label: "Number of Schools", grid: true},
     y: {label: null},
-    color: {domain: [10, 33], range: [palette.color3, palette.color6], legend: false},
+    color: {domain: [10, 33], range: ["#E8F4F8", sectionColors["Age Distribution"]], legend: false},
     marks: [
       Plot.barX(ageData, {x: "schools", y: "category", fill: "percent", tip: true, title: d => `${d.schools} schools (${d.percent}%)`}),
       Plot.text(ageData, {x: "schools", y: "category", text: d => `${d.schools} (${d.percent}%)`, dx: 15, textAnchor: "start"})
@@ -193,8 +202,8 @@ ${selectedSections.includes("Age Distribution") ? html`
 ` : ''}
 
 ${selectedSections.includes("Grade Range Analysis") ? html`
-<div class="section">
-  <h2>School Features by Grade Range</h2>
+<div class="section" style="border: 5px solid ${sectionColors["Grade Range Analysis"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">School Features by Grade Range</h2>
   ${Plot.plot({
     marginLeft: 70,
     marginRight: 40,
@@ -216,17 +225,17 @@ ${selectedSections.includes("Grade Range Analysis") ? html`
 ` : ''}
 
 ${selectedSections.includes("Construction Timeline") ? html`
-<div class="section">
-  <h2>Construction Timeline</h2>
+<div class="section" style="border: 5px solid ${sectionColors["Construction Timeline"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">Construction Timeline</h2>
   <p class="summary">Peak construction: 1960s saw 116 schools built. Average construction year: <strong>1970</strong></p>
   ${Plot.plot({
     marginBottom: 50,
     x: {label: "Construction Year", tickRotate: -45},
     y: {label: "Number of Schools", grid: true},
     marks: [
-      Plot.barY(constructionData, {x: "decade", y: "count", fill: palette.color5, tip: true}),
-      Plot.ruleY([40], {stroke: palette.color3, strokeDasharray: "4,4"}),
-      Plot.text([{x: "2020", y: 42}], {x: "x", y: "y", text: ["40-year equipment life"], fill: palette.color3, fontSize: 10, dy: -5})
+      Plot.barY(constructionData, {x: "decade", y: "count", fill: sectionColors["Construction Timeline"], tip: true}),
+      Plot.ruleY([40], {stroke: "#999", strokeDasharray: "4,4"}),
+      Plot.text([{x: "2020", y: 42}], {x: "x", y: "y", text: ["40-year equipment life"], fill: "#666", fontSize: 10, dy: -5})
     ],
     height: 400,
     width: 900
@@ -235,8 +244,8 @@ ${selectedSections.includes("Construction Timeline") ? html`
 ` : ''}
 
 ${selectedSections.includes("Environmental Hazards") ? html`
-<div class="section">
-  <h2>Environmental Hazards</h2>
+<div class="section" style="border: 5px solid ${sectionColors["Environmental Hazards"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">Environmental Hazards</h2>
   <p class="critical">Critical: Asbestos identified but not remediated in <strong>186 schools (31%)</strong></p>
   ${Plot.plot({
     marginLeft: 100,
@@ -244,7 +253,7 @@ ${selectedSections.includes("Environmental Hazards") ? html`
     y: {label: null},
     color: {
       domain: ["Identified & Remediated", "Identified & Not Remediated", "Not Identified", "Unknown"],
-      range: [palette.color6, palette.color3, palette.color4, palette.color2],
+      range: ["#4A90E2", "#FED9A6", "#F5A623", "#D0D0D0"],
       legend: true
     },
     marks: [
@@ -257,8 +266,8 @@ ${selectedSections.includes("Environmental Hazards") ? html`
 ` : ''}
 
 ${selectedSections.includes("County Actions") ? html`
-<div class="section">
-  <h2>Expected Actions by County</h2>
+<div class="section" style="border: 5px solid ${sectionColors["County Actions"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">Expected Actions by County</h2>
   <p class="summary">Next 10 years: 76% maintained, 19% renovated, 19% face closure/consolidation/replacement</p>
   ${Plot.plot({
     marginLeft: 100,
@@ -266,7 +275,7 @@ ${selectedSections.includes("County Actions") ? html`
     y: {label: "County", domain: countyData.map(d => d.county).reverse()},
     color: {
       domain: ["Maintain", "Renovate", "Consolidate", "Replace", "Close"],
-      range: [palette.color5, palette.color6, palette.color4, palette.color2, palette.color3],
+      range: ["#B3E2CD", "#FDDAEC", "#FED9A6", "#DECBE4", "#FBB4AE"],
       legend: true
     },
     marks: [
@@ -288,8 +297,8 @@ ${selectedSections.includes("County Actions") ? html`
 ` : ''}
 
 ${selectedSections.includes("Historical Context") ? html`
-<div class="section">
-  <h2>The Sinclair Act Legacy</h2>
+<div class="section" style="border: 5px solid ${sectionColors["Historical Context"]};">
+  <h2 style="font-size: 2.5rem; font-weight: 700;">The Sinclair Act Legacy</h2>
   
   ${Plot.plot({
     width: 900,
@@ -307,7 +316,7 @@ ${selectedSections.includes("Historical Context") ? html`
       Plot.ruleX(sinclairData, {x: "year", y1: 1.3, y2: 1.7, stroke: d => d.type === "crisis" ? palette.color3 : d.type === "future" ? palette.color4 : palette.color5, strokeWidth: 3}),
       Plot.dot(sinclairData, {x: "year", y: 1.5, r: 8, fill: d => d.type === "crisis" ? palette.color3 : d.type === "future" ? palette.color4 : palette.color5, tip: true, title: d => `${d.year}: ${d.event}\n\n${d.detail}`}),
       Plot.text(sinclairData, {x: "year", y: d => d.type === "peak" || d.type === "crisis" ? 0.8 : 0.9, text: "event", fontSize: 11, fontWeight: "500", lineAnchor: "bottom"}),
-      Plot.text([{x: 2018, y: 0.3}], {x: "x", y: "y", text: ["50-60 year cycle | 10 years of change ahead"], fontSize: 13, fontWeight: "600", fill: palette.color6, fontStyle: "italic"})
+      Plot.text([{x: 2018, y: 0.3}], {x: "x", y: "y", text: ["50-60 year cycle | 10 years of change ahead"], fontSize: 13, fontWeight: "600", fill: sectionColors["Historical Context"], fontStyle: "italic"})
     ]
   })}
   
@@ -325,7 +334,7 @@ ${selectedSections.includes("Historical Context") ? html`
 ```
 
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;500;600&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;500;600;700&display=swap');
 
   body {
     font-family: 'Crimson Pro', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
@@ -364,19 +373,10 @@ ${selectedSections.includes("Historical Context") ? html`
 
   .section {
     background: var(--theme-background);
-    padding: 2rem;
-    border-radius: 8px;
-    border: 2px solid var(--theme-foreground-faintest);
-    margin-bottom: 2rem;
+    padding: 2.5rem;
+    border-radius: 12px;
+    margin-bottom: 2.5rem;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  }
-
-  
-  .section h2 {
-    margin: 0 0 1.5rem;
-    font-size: 1.75rem;
-    font-weight: 500;
-    color: var(--theme-foreground);
   }
 
   .summary {
@@ -406,46 +406,4 @@ ${selectedSections.includes("Historical Context") ? html`
     line-height: 1.8;
     margin-top: 1.5rem;
   }
-
-  .timeline-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-    margin: 2rem 0;
-  }
-
-  .timeline-card {
-    background: white;
-    border: 3px solid;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  }
-
-  .timeline-card.era-1 { border-color: #0044FB; background: white; }
-  .timeline-card.era-2 { border-color: #FE5803; background: white; }
-  .timeline-card.era-3 { border-color: #FD9404; background: white; }
-
-  .timeline-card h3 {
-    margin: 0 0 1rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #1a2332;
-  }
-
-  .card-content {
-    font-size: 0.9rem;
-    color: #4b5563;
-    line-height: 1.8;
-  }
-
-  .outcome {
-    font-weight: 600;
-    margin-top: 0.5rem;
-    font-size: 1rem;
-  }
-
-  .outcome.success { color: #1a2332; }
-  .outcome.crisis { color: #1a2332; }
-  .outcome.warning { color: #1a2332; }
 </style>
