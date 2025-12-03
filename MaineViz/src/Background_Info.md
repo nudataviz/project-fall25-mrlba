@@ -1,5 +1,5 @@
 ---
-title: Maine School Infrastructure Background Information
+title: Background Information
 ---
 ```js
 const palette = {

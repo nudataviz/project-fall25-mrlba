@@ -234,7 +234,7 @@ title: High-Risk Schools Report
 
 *High-Risk Acquisition Targets for MRLBA*
 
-Analysis identifying schools at highest risk of closure: **CRITICAL** (1-3 year timeline) and **HIGH** (3-5 year timeline).
+Analysis identifying schools at highest risk of closure: **CRITICAL** (6.5-10 score) and **HIGH** (4.5-6.4 score).
 ```js
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
@@ -247,233 +247,84 @@ const epasSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
 const schoolEnrollment = await FileAttachment("data/school_enrollment_timeseries.csv").csv({typed: true});
 ```
 ```js
-// Calculate distance between two coordinates (Haversine formula)
-function calculateDistance(lat1, lon1, lat2, lon2) {
-  const R = 3959;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return R * c;
-}
+// Risk algorithm weights (matching Interactive Map defaults)
+const weights = {
+  enrollmentDecline: 10,
+  childPopDecline: 10,
+  poverty: 0,
+  education: 0,
+  unemployment: 0
+};
 
-function countNearbySchools(school, allSchools, radiusMiles = 10) {
-  if (!school.lat || !school.lon) return 0;
-  return allSchools.filter(s => {
-    if (!s.lat || !s.lon || s.ncessch === school.ncessch) return false;
-    const distance = calculateDistance(school.lat, school.lon, s.lat, s.lon);
-    return distance <= radiusMiles;
-  }).length;
-}
+// Maximum possible score for normalization
+const maxPossibleScore = weights.enrollmentDecline + weights.childPopDecline + 
+                         weights.poverty + weights.education + weights.unemployment;
 ```
 ```js
-// Risk scoring function
-function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
-  let score = 0;
-  let factors = [];
+// Risk scoring function - matches Interactive Map methodology
+function calculateSchoolRiskScore(school, childPop, enrollmentHistory, weights) {
+  let riskScore = 0;
+  let riskFactors = [];
   
-  const enrollment = school.enrollment || 0;
-  const level = school.level;
-  let enrollmentSizePoints = 0;
+  // 1. Enrollment decline (if data available)
+  const enrollmentData = school.ncessch ? 
+    enrollmentHistory.filter(d => d.ncessch === school.ncessch).sort((a, b) => a.year - b.year) : [];
   
-  if (level === 'Elementary') {
-    if (enrollment < 50) {
-      enrollmentSizePoints = 20;
-      factors.push(`Very small elementary (${enrollment})`);
-    } else if (enrollment < 75) {
-      enrollmentSizePoints = 15;
-      factors.push(`Small elementary (${enrollment})`);
-    } else if (enrollment < 100) enrollmentSizePoints = 10;
-    else if (enrollment < 150) enrollmentSizePoints = 5;
-  } else if (level === 'Middle') {
-    if (enrollment < 75) {
-      enrollmentSizePoints = 20;
-      factors.push(`Very small middle (${enrollment})`);
-    } else if (enrollment < 100) {
-      enrollmentSizePoints = 15;
-      factors.push(`Small middle (${enrollment})`);
-    } else if (enrollment < 150) enrollmentSizePoints = 10;
-    else if (enrollment < 225) enrollmentSizePoints = 5;
-  } else if (level === 'High') {
-    if (enrollment < 100) {
-      enrollmentSizePoints = 20;
-      factors.push(`Very small high school (${enrollment})`);
-    } else if (enrollment < 150) {
-      enrollmentSizePoints = 15;
-      factors.push(`Small high school (${enrollment})`);
-    } else if (enrollment < 200) enrollmentSizePoints = 10;
-    else if (enrollment < 300) enrollmentSizePoints = 5;
+  if (enrollmentData.length > 1) {
+    const enrollTrend = ((enrollmentData[enrollmentData.length - 1].enrollment - enrollmentData[0].enrollment) / enrollmentData[0].enrollment * 100);
+    if (enrollTrend < -10) {
+      riskScore += weights.enrollmentDecline;
+      riskFactors.push(`Enrollment declining (${enrollTrend.toFixed(1)}%)`);
+    }
   }
   
-  score += enrollmentSizePoints;
+  // 2. Child population decline (if data available)
+  const tractData = school.geoid ? 
+    childPop.filter(d => d.geoid === school.geoid).sort((a, b) => a.year - b.year) : [];
   
-  const str = school.student_teacher_ratio;
-  let strPoints = 0;
-  if (str && str > 0) {
-    if (str < 8) {
-      strPoints = 15;
-      factors.push(`Very low STR (${str.toFixed(1)}:1)`);
-    } else if (str < 10) {
-      strPoints = 12;
-      factors.push(`Low STR (${str.toFixed(1)}:1)`);
-    } else if (str < 12) strPoints = 8;
-    else if (str < 14) strPoints = 4;
-  }
-  score += strPoints;
-  
-  const tractChildPop = childPop
-    .filter(d => d.geoid === school.geoid)
-    .sort((a, b) => a.year - b.year);
-  
-  let childPopTrendPoints = 0;
-  if (tractChildPop.length >= 2) {
-    const firstPop = tractChildPop[0].pop_under_5;
-    const lastPop = tractChildPop[tractChildPop.length - 1].pop_under_5;
-    const childPopTrend = ((lastPop - firstPop) / firstPop) * 100;
-    
-    if (childPopTrend < -30) {
-      childPopTrendPoints = 12;
-      factors.push(`Sharp child pop decline (${childPopTrend.toFixed(1)}%)`);
-    } else if (childPopTrend < -20) {
-      childPopTrendPoints = 10;
-      factors.push(`Strong child pop decline (${childPopTrend.toFixed(1)}%)`);
-    } else if (childPopTrend < -10) {
-      childPopTrendPoints = 7;
-      factors.push(`Child pop decline (${childPopTrend.toFixed(1)}%)`);
-    } else if (childPopTrend < -5) childPopTrendPoints = 4;
-    else if (childPopTrend < 0) childPopTrendPoints = 2;
-  }
-  score += childPopTrendPoints;
-  
-  const latestChildPop = tractChildPop.length > 0 ? tractChildPop[tractChildPop.length - 1].pop_under_5 : null;
-  let childPopPoints = 0;
-  if (latestChildPop !== null) {
-    if (latestChildPop < 50) {
-      childPopPoints = 10;
-      factors.push(`Very low child pop (${latestChildPop})`);
-    } else if (latestChildPop < 100) {
-      childPopPoints = 8;
-      factors.push(`Low child pop (${latestChildPop})`);
-    } else if (latestChildPop < 200) childPopPoints = 5;
-    else if (latestChildPop < 300) childPopPoints = 2;
-  }
-  score += childPopPoints;
-  
-  const medianAge = school.median_age;
-  let agePoints = 0;
-  if (medianAge) {
-    if (medianAge > 52) {
-      agePoints = 8;
-      factors.push(`Aging population (${medianAge.toFixed(1)} yrs)`);
-    } else if (medianAge > 48) {
-      agePoints = 6;
-      factors.push(`Older population (${medianAge.toFixed(1)} yrs)`);
-    } else if (medianAge > 45) agePoints = 4;
-    else if (medianAge > 42) agePoints = 2;
-  }
-  score += agePoints;
-  
-  const povertyRate = school.poverty_rate;
-  let povertyPoints = 0;
-  if (povertyRate !== null && povertyRate !== undefined) {
-    if (povertyRate > 30) {
-      povertyPoints = 8;
-      factors.push(`Very high poverty (${povertyRate.toFixed(1)}%)`);
-    } else if (povertyRate > 25) {
-      povertyPoints = 7;
-      factors.push(`High poverty (${povertyRate.toFixed(1)}%)`);
-    } else if (povertyRate > 20) povertyPoints = 6;
-    else if (povertyRate > 15) povertyPoints = 4;
-    else if (povertyRate > 10) povertyPoints = 2;
-  }
-  score += povertyPoints;
-  
-  const income = school.income;
-  let incomePoints = 0;
-  if (income && income > 0) {
-    if (income < 40000) {
-      incomePoints = 7;
-      factors.push(`Low income ($${(income/1000).toFixed(0)}k)`);
-    } else if (income < 45000) incomePoints = 6;
-    else if (income < 50000) incomePoints = 5;
-    else if (income < 60000) incomePoints = 3;
-    else if (income < 70000) incomePoints = 1;
-  }
-  score += incomePoints;
-  
-  const unemployment = school.unemployment;
-  let unemploymentPoints = 0;
-  if (unemployment !== null && unemployment !== undefined) {
-    if (unemployment > 10) {
-      unemploymentPoints = 5;
-      factors.push(`High unemployment (${unemployment.toFixed(1)}%)`);
-    } else if (unemployment > 8) unemploymentPoints = 4;
-    else if (unemployment > 6) unemploymentPoints = 3;
-    else if (unemployment > 4) unemploymentPoints = 2;
-  }
-  score += unemploymentPoints;
-  
-  const locale = String(school.locale || '');
-  let localePoints = 0;
-  if (locale === '43') {
-    localePoints = 10;
-    factors.push('Rural remote');
-  } else if (locale === '42') {
-    localePoints = 8;
-    factors.push('Rural distant');
-  } else if (locale === '41') {
-    localePoints = 7;
-    factors.push('Rural fringe');
-  } else if (locale === '33') {
-    localePoints = 6;
-    factors.push('Town remote');
-  } else if (locale === '32') localePoints = 5;
-  else if (locale === '31') localePoints = 4;
-  else if (locale.startsWith('2')) localePoints = locale === '23' ? 1 : 2;
-  score += localePoints;
-  
-  let densityPoints = 0;
-  if (nearbySchoolCount >= 5) {
-    densityPoints = 5;
-    factors.push(`High consolidation risk (${nearbySchoolCount} nearby)`);
-  } else if (nearbySchoolCount >= 3) densityPoints = 4;
-  else if (nearbySchoolCount >= 2) densityPoints = 2;
-  else if (nearbySchoolCount >= 1) densityPoints = 1;
-  score += densityPoints;
-  
-  const extremeVulnerability = enrollmentSizePoints >= 15 && localePoints >= 7 && childPopTrendPoints >= 7;
-  if (extremeVulnerability) {
-    score *= 1.15;
-    factors.push('Extreme vulnerability');
+  if (tractData.length > 0) {
+    const childPopTrend = ((tractData[tractData.length - 1].pop_under_5 - tractData[0].pop_under_5) / tractData[0].pop_under_5 * 100);
+    if (childPopTrend < -5) {
+      riskScore += weights.childPopDecline;
+      riskFactors.push(`Child population declining (${childPopTrend.toFixed(1)}%)`);
+    }
   }
   
-  const highRiskCategories = [
-    enrollmentSizePoints >= 15,
-    childPopTrendPoints >= 7,
-    povertyPoints >= 6,
-    localePoints >= 7,
-    strPoints >= 12
-  ].filter(Boolean).length;
-  
-  if (highRiskCategories >= 4) {
-    score += 10;
-    factors.push('Multiple critical factors');
+  // 3. Poverty rate (higher is riskier)
+  if (school.poverty_rate && school.poverty_rate > 15) {
+    const povertyFactor = Math.min((school.poverty_rate - 15) / 20, 1); // Normalize 15-35% to 0-1
+    riskScore += weights.poverty * povertyFactor;
+    riskFactors.push(`High poverty (${school.poverty_rate.toFixed(1)}%)`);
   }
   
-  score = Math.min(score, 100);
+  // 4. Education level (lower bachelor's degree attainment is riskier)
+  if (school.bachelors && school.bachelors < 20) {
+    const educationFactor = Math.min((20 - school.bachelors) / 15, 1); // Normalize 5-20% to 0-1
+    riskScore += weights.education * educationFactor;
+    riskFactors.push(`Low education (${school.bachelors.toFixed(1)}% bachelor's)`);
+  }
   
+  // 5. Unemployment rate (higher is riskier)
+  if (school.unemployment && school.unemployment > 5) {
+    const unemploymentFactor = Math.min((school.unemployment - 5) / 10, 1); // Normalize 5-15% to 0-1
+    riskScore += weights.unemployment * unemploymentFactor;
+    riskFactors.push(`High unemployment (${school.unemployment.toFixed(1)}%)`);
+  }
+  
+  // Normalize to 0-10 scale
+  const normalizedRisk = maxPossibleScore > 0 ? (riskScore / maxPossibleScore) * 10 : 0;
+  
+  // Define categories based on 0-10 scale
   let category;
-  if (score >= 65) category = 'CRITICAL';
-  else if (score >= 45) category = 'HIGH';
-  else if (score >= 25) category = 'MODERATE';
+  if (normalizedRisk >= 6.5) category = 'CRITICAL';
+  else if (normalizedRisk >= 4.5) category = 'HIGH';
+  else if (normalizedRisk >= 2.5) category = 'MODERATE';
   else category = 'LOW';
   
   return {
-    score: Math.round(score * 10) / 10,
+    score: Math.min(normalizedRisk, 10) || 0,
     category,
-    factors
+    factors: riskFactors
   };
 }
 ```
@@ -483,8 +334,7 @@ const schoolRiskScores = demographics
   .filter(d => d.ncessch && d.lat && d.lon && !isNaN(parseFloat(d.lat)) && !isNaN(parseFloat(d.lon)))
   .map(school => {
     const processedSchool = {...school, lat: parseFloat(school.lat), lon: parseFloat(school.lon)};
-    const nearbyCount = countNearbySchools(processedSchool, demographics);
-    const riskData = calculateSchoolRiskScore(processedSchool, childPop, nearbyCount);
+    const riskData = calculateSchoolRiskScore(processedSchool, childPop, schoolEnrollment, weights);
     
     return {
       school_name: school.address?.split('-')[0]?.trim() || 'Unknown',
@@ -494,7 +344,6 @@ const schoolRiskScores = demographics
       locale: String(school.locale || ''),
       poverty_rate: school.poverty_rate,
       median_age: school.median_age,
-      nearby_count: nearbyCount,
       ...riskData
     };
   })
@@ -510,11 +359,11 @@ const highRiskSchools = schoolRiskScores.filter(s => s.category === 'CRITICAL' |
   </div>
   <div class="card">
     <h2 class="big critical">${schoolRiskScores.filter(s => s.category === 'CRITICAL').length}</h2>
-    <p>CRITICAL (65-100)</p>
+    <p>CRITICAL (6.5-10)</p>
   </div>
   <div class="card">
     <h2 class="big high">${schoolRiskScores.filter(s => s.category === 'HIGH').length}</h2>
-    <p>HIGH (45-64)</p>
+    <p>HIGH (4.5-6.4)</p>
   </div>
   <div class="card">
     <h2 class="big average">${d3.mean(highRiskSchools, s => s.score).toFixed(1)}</h2>
@@ -555,7 +404,7 @@ const filtered = highRiskSchools.filter(s => {
 const tableData = filtered.map((s, i) => ({
   "Rank": highRiskSchools.indexOf(s) + 1,
   "School Name": s.school_name,
-  "Score": s.score,
+  "Score": s.score.toFixed(1),
   "Risk": s.category,
   "County": s.county,
   "Level": s.level,
@@ -627,7 +476,7 @@ ${resize((width) => Plot.plot({
   marginBottom: 50,
   x: {
     label: "Risk Score",
-    domain: [40, 75]
+    domain: [0, 10]
   },
   y: {
     label: "Number of Schools",
@@ -641,64 +490,64 @@ ${resize((width) => Plot.plot({
   marks: [
     Plot.rectY(highRiskSchools, Plot.binX({y: "count", fill: "category"}, {x: "score", thresholds: 15, fill: "category"})),
     Plot.ruleY([0]),
-    Plot.ruleX([65], {stroke: "#D32F2F", strokeWidth: 2, strokeDasharray: "4 4"})
-  ]
-}))}
-
----
-
-### Enrollment vs Risk Score
-
-${resize((width) => Plot.plot({
-  width,
-  height: 450,
-  marginLeft: 70,
-  marginBottom: 60,
-  marginRight: 40,
-  x: {
-    label: "Student Enrollment",
-    type: "linear",
-    domain: [0, 300],
-    grid: true
-  },
-  y: {
-    label: "Risk Score",
-    domain: [40, 80],
-    grid: true
-  },
-  color: {
-    domain: ["HIGH", "CRITICAL"],
-    range: ["#F57C00", "#D32F2F"],
-    legend: true
-  },
-  marks: [
-    Plot.dot(highRiskSchools, {
-      x: "enrollment",
-      y: "score",
-      fill: "category",
-      r: 5,
-      fillOpacity: 0.6,
-      stroke: d => d.category === "CRITICAL" ? "#B71C1C" : "#E65100",
-      strokeWidth: 1.5,
-      title: d => `${d.school_name}\n${d.county}\nEnrollment: ${d.enrollment}\nRisk Score: ${d.score}`,
-      tip: true
-    }),
-    Plot.ruleY([65], {
-      stroke: "#D32F2F",
-      strokeWidth: 3,
-      strokeDasharray: "8 4"
-    }),
-    Plot.text([[250, 66]], {
+    Plot.ruleX([6.5], {stroke: "#D32F2F", strokeWidth: 2, strokeDasharray: "4 4"}),
+    Plot.text([[9, 50]], {
       x: d => d[0],
       y: d => d[1],
-      text: ["CRITICAL threshold (65)"],
+      text: ["CRITICAL threshold (6.5)"],
       fill: "#D32F2F",
-      fontSize: 12,
+      fontSize: 11,
       fontWeight: "bold",
       textAnchor: "end"
     })
   ]
 }))}
+
+---
+
+### Enrollment Distribution by Risk Category
+
+```js
+const enrollmentViewType = view(Inputs.select(
+  ["By Risk Category", "Total Count"],
+  {label: "View:", value: "By Risk Category"}
+));
+```
+
+```js
+resize((width) => {
+  if (enrollmentViewType === "By Risk Category") {
+    return Plot.plot({
+      width,
+      height: 400,
+      marginLeft: 80,
+      marginBottom: 60,
+      x: {label: "Student Enrollment", grid: true},
+      y: {label: "Number of Schools", grid: true},
+      color: {domain: ["HIGH", "CRITICAL"], range: ["#F57C00", "#D32F2F"], legend: true},
+      marks: [
+        Plot.lineY(highRiskSchools, Plot.binX({y: "count"}, {x: "enrollment", stroke: "category", thresholds: 20, strokeWidth: 2.5})),
+        Plot.dot(highRiskSchools, Plot.binX({y: "count"}, {x: "enrollment", fill: "category", thresholds: 20, r: 4})),
+        Plot.ruleY([0])
+      ]
+    });
+  } else {
+    return Plot.plot({
+      width,
+      height: 400,
+      marginLeft: 80,
+      marginBottom: 60,
+      x: {label: "Student Enrollment", grid: true},
+      y: {label: "Number of Schools", grid: true},
+      marks: [
+        Plot.lineY(highRiskSchools, Plot.binX({y: "count"}, {x: "enrollment", stroke: "#800020", strokeWidth: 2.5})),
+        Plot.dot(highRiskSchools, Plot.binX({y: "count"}, {x: "enrollment", fill: "#800020", r: 4})),
+        Plot.ruleY([0])
+      ]
+    });
+  }
+})
+```
 
 ---
 
@@ -789,14 +638,14 @@ ${resize((width) => Plot.plot({
 <summary><h2 style="display: inline; cursor: pointer;">Acquisition Strategy <span class="collapse-hint">(Click to Expand)</span></h2></summary>
 
 <div class="strategy-box" style="margin-top: 1.5rem;">
-  <h3>Tier 1: CRITICAL Risk (65-100)</h3>
+  <h3>Tier 1: CRITICAL Risk (6.5-10)</h3>
   <p><strong>${schoolRiskScores.filter(s => s.category === 'CRITICAL').length} schools</strong> - Closure risk in 1-3 years</p>
   <div class="tier-section">
-    <strong>Actions:</strong> Begin due diligence immediately, focus on rural locations, assess land value, establish district relationships
-    <div style="margin-top: 0.8rem;"><strong>Profile:</strong> Elementary less than 50 students, Middle less than 75, High less than 100, very low student-teacher ratios, remote rural, multiple risk factors</div>
+    <strong>Actions:</strong> Begin due diligence immediately, focus on schools with declining enrollment and child population, assess land value, establish district relationships
+    <div style="margin-top: 0.8rem;"><strong>Profile:</strong> Schools showing both enrollment decline (>10%) and child population decline (>5%) in their census tract</div>
   </div>
 
-  <h3>Tier 2: HIGH Risk (45-64)</h3>
+  <h3>Tier 2: HIGH Risk (4.5-6.4)</h3>
   <p><strong>${schoolRiskScores.filter(s => s.category === 'HIGH').length} schools</strong> - Closure risk in 3-5 years</p>
   <div class="tier-section">
     <strong>Actions:</strong> Build relationships, monitor for acceleration, identify regional clusters
@@ -808,19 +657,19 @@ ${resize((width) => Plot.plot({
     <div>
       <strong>Must-Have:</strong>
       <ol style="color: #1a2332; margin: 0.5rem 0; line-height: 1.7;">
-        <li>Risk score 65+ or 45+</li>
-        <li>Rural location</li>
-        <li>Low enrollment</li>
+        <li>Risk score 6.5+ or 4.5+</li>
+        <li>Enrollment declining >10%</li>
+        <li>Child population declining >5%</li>
         <li>Geographic access</li>
       </ol>
     </div>
     <div>
       <strong>High-Value:</strong>
       <ol style="color: #1a2332; margin: 0.5rem 0; line-height: 1.7;">
-        <li>Multiple critical factors</li>
-        <li>Declining child population</li>
-        <li>Extreme vulnerability flag</li>
-        <li>Consolidation pressure</li>
+        <li>Both enrollment and population declining</li>
+        <li>Rural location</li>
+        <li>Economic distress indicators</li>
+        <li>Consolidation opportunities</li>
       </ol>
     </div>
   </div>
@@ -834,42 +683,47 @@ ${resize((width) => Plot.plot({
 <summary><h2 style="display: inline; cursor: pointer;">Methodology <span class="collapse-hint">(Click to Expand)</span></h2></summary>
 
 <div class="methodology-box" style="margin-top: 1.5rem;">
-  <h3>Risk Scoring (0-100 Points)</h3>
+  <h3>Risk Scoring (0-10 Scale)</h3>
   
-  <div class="scoring-category">
-    <h4>Enrollment and Viability (35 pts)</h4>
-    <p>Enrollment size (20 pts), Student-teacher ratio (15 pts)</p>
+  <div style="background: #f8f9fa; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
+    <p style="margin: 0 0 0.5rem 0; font-weight: 600; font-size: 0.85rem; color: #495057;">Normalized Risk Score (0-10):</p>
+    <div style="font-family: 'Courier New', monospace; font-size: 0.75rem; line-height: 1.6; color: #212529;">
+      <strong>Raw Score</strong> = <br>
+      &nbsp;&nbsp;(<span style="color: #dc3545;">Enrollment Decline</span> × <strong>${weights.enrollmentDecline.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #dc3545;">Child Pop Decline</span> × <strong>${weights.childPopDecline.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #ffc107;">Poverty Rate</span> × <strong>${weights.poverty.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #ffc107;">Low Education</span> × <strong>${weights.education.toFixed(1)}</strong>) + <br>
+      &nbsp;&nbsp;(<span style="color: #ffc107;">Unemployment</span> × <strong>${weights.unemployment.toFixed(1)}</strong>)
+      <br><br>
+      <strong>Normalized</strong> = (Raw / <strong>${maxPossibleScore.toFixed(1)}</strong>) × 10
+    </div>
   </div>
   
-  <div class="scoring-category">
-    <h4>Demographics and Pipeline (30 pts)</h4>
-    <p>Child population trend (12 pts), Current child population (10 pts), Median age (8 pts)</p>
+  <div style="font-size: 0.8rem; line-height: 1.5; color: #495057;">
+    <p style="margin: 0 0 0.4rem 0; font-weight: 600;">Factor Definitions:</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Enrollment Decline:</strong> 1 if >10% drop over time series, else 0 (Weight: ${weights.enrollmentDecline})</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Child Pop Decline:</strong> 1 if >5% drop in tract's under-5 pop over time, else 0 (Weight: ${weights.childPopDecline})</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Poverty Rate:</strong> 0-1 normalized (15-35% range) (Weight: ${weights.poverty})</p>
+    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Low Education:</strong> 0-1 normalized (5-20% bachelor's degree) (Weight: ${weights.education})</p>
+    <p style="margin: 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Unemployment:</strong> 0-1 normalized (5-15% range) (Weight: ${weights.unemployment})</p>
   </div>
-  
-  <div class="scoring-category">
-    <h4>Economic Distress (20 pts)</h4>
-    <p>Poverty rate (8 pts), Median income (7 pts), Unemployment (5 pts)</p>
-  </div>
-  
-  <div class="scoring-category">
-    <h4>Geographic Risk (15 pts)</h4>
-    <p>Rural location (10 pts), School density (5 pts)</p>
-  </div>
-
-  <p><strong>Adjustments:</strong> Extreme vulnerability multiplier (x1.15), Multiple critical factors (+10)</p>
 
   <table class="threshold-table">
     <tr>
-      <td><strong>65-100</strong></td>
+      <td><strong>6.5-10</strong></td>
       <td class="critical">CRITICAL</td>
       <td>1-3 years</td>
     </tr>
     <tr>
-      <td><strong>45-64</strong></td>
+      <td><strong>4.5-6.4</strong></td>
       <td class="high">HIGH</td>
       <td>3-5 years</td>
     </tr>
   </table>
+  
+  <p style="margin-top: 1rem; font-size: 0.75rem; font-style: italic; color: #666;">
+    <strong>Note:</strong> Default weights prioritize enrollment and demographic trends. Economic factors (poverty, education, unemployment) are currently weighted at 0 but can be adjusted based on policy priorities.
+  </p>
 </div>
 
 </details>
