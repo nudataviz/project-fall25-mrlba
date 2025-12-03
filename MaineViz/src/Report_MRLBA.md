@@ -2,16 +2,243 @@
 title: High-Risk Schools Report
 ---
 
+<style>
+  /* Color scheme matching Background Info page */
+  body {
+    font-family: 'Crimson Pro', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
+    color: #1a2332;
+  }
+
+  /* Make all headings dark color */
+  h1, h2, h3, h4, h5, h6 {
+    color: #1a2332;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  /* Subtitle styling */
+  h2 + p {
+    font-style: italic;
+    color: #4b5563;
+    font-size: 1.1rem;
+    margin-top: 0;
+  }
+
+  /* Make all bold text dark */
+  strong, b {
+    color: #1a2332;
+    font-weight: 600;
+  }
+
+  .card {
+  background: #E3F2FD;
+  border: none;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.card h2.big {
+  font-size: 3.5rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Specific color for each card type */
+.card h2.big {
+  color: #1976D2; /* Dark blue for "High-Risk Schools" */
+}
+
+.card h2.critical { 
+  color: #D32F2F; /* Red for CRITICAL */
+}
+
+.card h2.high { 
+  color: #F57C00; /* Orange for HIGH */
+}
+
+.card h2.average { 
+  color: #1a2332; /* Black for Average Risk Score */
+}
+
+.card p {
+  margin: 0.5rem 0 0 0;
+  color: #1a2332;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: center;
+}
+  
+  .filter-summary {
+    background: #E3F2FD;
+    border-left: 4px solid #1976D2;
+    padding: 1rem 1.5rem;
+    margin: 1rem 0;
+    font-weight: 600;
+    color: #1a2332;
+  }
+  
+  .strategy-box {
+    background: white;
+    border: 2px solid #E3F2FD;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .strategy-box h3 {
+    color: #1a2332;
+    margin: 1rem 0 0.5rem 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  
+  .strategy-box h3:first-child { margin-top: 0; }
+  
+  .strategy-box p {
+    color: #4b5563;
+  }
+  
+  .tier-section {
+    background: #E3F2FD;
+    border-left: 4px solid #1976D2;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 0.8rem 0;
+    color: #1a2332;
+    line-height: 1.7;
+  }
+  
+  .tier-section strong {
+    color: #1a2332;
+  }
+  
+  .methodology-box {
+    background: white;
+    border: 2px solid #E3F2FD;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  .methodology-box h3 {
+    color: #1a2332;
+    margin-top: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  
+  .methodology-box p {
+    color: #4b5563;
+  }
+  
+  .scoring-category {
+    background: #E3F2FD;
+    border-left: 4px solid #1976D2;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 1rem 0;
+  }
+  
+  .scoring-category h4 {
+    color: #1a2332;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  
+  .scoring-category p {
+    color: #1a2332;
+  }
+  
+  .threshold-table {
+    width: 100%;
+    margin: 1rem 0;
+    border-collapse: collapse;
+    background: white;
+  }
+  
+  .threshold-table td {
+    padding: 0.7rem;
+    border: 1px solid #cbd5e1;
+    color: #1a2332;
+  }
+  
+  .threshold-table td.critical {
+    background: #ffebee;
+    font-weight: bold;
+    color: #D32F2F;
+  }
+  
+  .threshold-table td.high {
+    background: #fff3e0;
+    font-weight: bold;
+    color: #F57C00;
+  }
+  
+  details {
+    border: 2px solid #E3F2FD;
+    border-radius: 12px;
+    padding: 1rem;
+    margin: 1rem 0;
+    background: #E3F2FD;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: #1a2332;
+    padding: 0.5rem;
+  }
+  
+  details summary:hover { 
+    color: #1976D2;
+  }
+  
+  details[open] summary {
+    border-bottom: 2px solid #1976D2;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+  }
+  
+  details[open] {
+    background: #E3F2FD;
+  }
+  
+  details > div {
+    background: white;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 0.5rem;
+  }
+  
+  .collapse-hint {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: #6b7280;
+    opacity: 0.7;
+  }
+</style>
+
 # Maine School Closure Risk Assessment
-## High-Risk Acquisition Targets for MRLBA
+
+*High-Risk Acquisition Targets for MRLBA*
 
 Analysis identifying schools at highest risk of closure: **CRITICAL** (1-3 year timeline) and **HIGH** (3-5 year timeline).
-
 ```js
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
 ```
-
 ```js
 // Load raw data files
 const demographics = await FileAttachment("data/demographics.csv").csv({typed: true});
@@ -19,7 +246,6 @@ const childPop = await FileAttachment("data/tract_child_population.csv").csv({ty
 const epasSites = await FileAttachment("data/epa_sites.csv").csv({typed: true});
 const schoolEnrollment = await FileAttachment("data/school_enrollment_timeseries.csv").csv({typed: true});
 ```
-
 ```js
 // Calculate distance between two coordinates (Haversine formula)
 function calculateDistance(lat1, lon1, lat2, lon2) {
@@ -42,7 +268,6 @@ function countNearbySchools(school, allSchools, radiusMiles = 10) {
   }).length;
 }
 ```
-
 ```js
 // Risk scoring function
 function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
@@ -252,7 +477,6 @@ function calculateSchoolRiskScore(school, childPop, nearbySchoolCount) {
   };
 }
 ```
-
 ```js
 // Calculate risk scores
 const schoolRiskScores = demographics
@@ -293,15 +517,15 @@ const highRiskSchools = schoolRiskScores.filter(s => s.category === 'CRITICAL' |
     <p>HIGH (45-64)</p>
   </div>
   <div class="card">
-    <h2 class="big">${d3.mean(highRiskSchools, s => s.score).toFixed(1)}</h2>
+    <h2 class="big average">${d3.mean(highRiskSchools, s => s.score).toFixed(1)}</h2>
     <p>Average Risk Score</p>
   </div>
 </div>
 
 ---
 
-<details open>
-<summary><h2 style="display: inline; cursor: pointer;">High-Risk Schools Ranked by Score (Click to Collapse)</h2></summary>
+<details>
+<summary><h2 style="display: inline; cursor: pointer;">High-Risk Schools Ranked by Score <span class="collapse-hint">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1rem;">
 <p>Names, locations, scores, and risk factors for all ${highRiskSchools.length} CRITICAL and HIGH risk schools.</p>
@@ -317,7 +541,6 @@ const countyFilter = view(Inputs.select(
   {label: "Filter by County:", value: "All Counties"}
 ));
 ```
-
 ```js
 const filtered = highRiskSchools.filter(s => {
   const categoryMatch = categoryFilter === "All" || s.category === categoryFilter;
@@ -366,7 +589,7 @@ display(Inputs.table(tableData, {
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">Analysis Charts (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Analysis Charts <span class="collapse-hint">(Click to Expand)</span></h2></summary>
 
 <div style="margin-top: 1.5rem;">
 
@@ -383,7 +606,6 @@ const factorData = Array.from(factorCounts.entries())
   .sort((a, b) => b.count - a.count)
   .slice(0, 10);
 ```
-
 ```js
 const countyGroups = d3.rollup(
   highRiskSchools,
@@ -413,13 +635,13 @@ ${resize((width) => Plot.plot({
   },
   color: {
     domain: ["HIGH", "CRITICAL"],
-    range: ["#ea580c", "#dc2626"],
+    range: ["#F57C00", "#D32F2F"],
     legend: true
   },
   marks: [
     Plot.rectY(highRiskSchools, Plot.binX({y: "count", fill: "category"}, {x: "score", thresholds: 15, fill: "category"})),
     Plot.ruleY([0]),
-    Plot.ruleX([65], {stroke: "#dc2626", strokeWidth: 2, strokeDasharray: "4 4"})
+    Plot.ruleX([65], {stroke: "#D32F2F", strokeWidth: 2, strokeDasharray: "4 4"})
   ]
 }))}
 
@@ -446,7 +668,7 @@ ${resize((width) => Plot.plot({
   },
   color: {
     domain: ["HIGH", "CRITICAL"],
-    range: ["#ea580c", "#dc2626"],
+    range: ["#F57C00", "#D32F2F"],
     legend: true
   },
   marks: [
@@ -456,13 +678,13 @@ ${resize((width) => Plot.plot({
       fill: "category",
       r: 5,
       fillOpacity: 0.6,
-      stroke: d => d.category === "CRITICAL" ? "#7f1d1d" : "#9a3412",
+      stroke: d => d.category === "CRITICAL" ? "#B71C1C" : "#E65100",
       strokeWidth: 1.5,
       title: d => `${d.school_name}\n${d.county}\nEnrollment: ${d.enrollment}\nRisk Score: ${d.score}`,
       tip: true
     }),
     Plot.ruleY([65], {
-      stroke: "#dc2626",
+      stroke: "#D32F2F",
       strokeWidth: 3,
       strokeDasharray: "8 4"
     }),
@@ -470,7 +692,7 @@ ${resize((width) => Plot.plot({
       x: d => d[0],
       y: d => d[1],
       text: ["CRITICAL threshold (65)"],
-      fill: "#dc2626",
+      fill: "#D32F2F",
       fontSize: 12,
       fontWeight: "bold",
       textAnchor: "end"
@@ -498,7 +720,7 @@ ${resize((width) => Plot.plot({
     Plot.barX(factorData, {
       x: "count",
       y: "factor",
-      fill: "#3b82f6",
+      fill: "#1976D2",
       sort: {y: "-x"},
       tip: true
     }),
@@ -508,7 +730,7 @@ ${resize((width) => Plot.plot({
       text: d => d.count,
       dx: 15,
       textAnchor: "start",
-      fill: "#1e40af",
+      fill: "#1565C0",
       fontSize: 11,
       fontWeight: "bold"
     })
@@ -550,7 +772,7 @@ ${resize((width) => Plot.plot({
       y: "county",
       text: d => d.count,
       dx: 15,
-      fill: "#1e40af",
+      fill: "#1565C0",
       fontSize: 11,
       fontWeight: "bold"
     })
@@ -564,7 +786,7 @@ ${resize((width) => Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">Acquisition Strategy (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Acquisition Strategy <span class="collapse-hint">(Click to Expand)</span></h2></summary>
 
 <div class="strategy-box" style="margin-top: 1.5rem;">
   <h3>Tier 1: CRITICAL Risk (65-100)</h3>
@@ -585,7 +807,7 @@ ${resize((width) => Plot.plot({
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
     <div>
       <strong>Must-Have:</strong>
-      <ol style="color: #1e40af; margin: 0.5rem 0; line-height: 1.7;">
+      <ol style="color: #1a2332; margin: 0.5rem 0; line-height: 1.7;">
         <li>Risk score 65+ or 45+</li>
         <li>Rural location</li>
         <li>Low enrollment</li>
@@ -594,7 +816,7 @@ ${resize((width) => Plot.plot({
     </div>
     <div>
       <strong>High-Value:</strong>
-      <ol style="color: #1e40af; margin: 0.5rem 0; line-height: 1.7;">
+      <ol style="color: #1a2332; margin: 0.5rem 0; line-height: 1.7;">
         <li>Multiple critical factors</li>
         <li>Declining child population</li>
         <li>Extreme vulnerability flag</li>
@@ -609,7 +831,7 @@ ${resize((width) => Plot.plot({
 ---
 
 <details>
-<summary><h2 style="display: inline; cursor: pointer;">Methodology (Click to Expand)</h2></summary>
+<summary><h2 style="display: inline; cursor: pointer;">Methodology <span class="collapse-hint">(Click to Expand)</span></h2></summary>
 
 <div class="methodology-box" style="margin-top: 1.5rem;">
   <h3>Risk Scoring (0-100 Points)</h3>
@@ -651,182 +873,3 @@ ${resize((width) => Plot.plot({
 </div>
 
 </details>
-
-<style>
-  /* Make all headings dark blue */
-  h1, h2, h3, h4, h5, h6 {
-    color: #1e40af;
-  }
-
-  /* Make all bold text medium blue */
-  strong, b {
-    color: #3b82f6;
-  }
-
-  .card {
-    background: #B3CDE3;
-    border: 2px solid #1e40af;
-    border-radius: 8px;
-    padding: 1.5rem;
-    text-align: center;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  }
-  
-  .card h2.big {
-    font-size: 2.8rem;
-    margin: 0;
-    color: #1e40af;
-    font-weight: bold;
-  }
-  
-  .card h2.critical { color: #dc2626; }
-  .card h2.high { color: #ea580c; }
-  
-  .card p {
-    margin: 0.5rem 0 0 0;
-    color: #1e40af;
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-  
-  .filter-summary {
-    background: #B3CDE3;
-    border-left: 4px solid #1e40af;
-    padding: 1rem 1.5rem;
-    margin: 1rem 0;
-    font-weight: 600;
-    color: #1e40af;
-  }
-  
-  .strategy-box {
-    background: white;
-    border: 2px solid #1e40af;
-    border-radius: 8px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  }
-  
-  .strategy-box h3 {
-    color: #1e40af;
-    margin: 1rem 0 0.5rem 0;
-    font-size: 1.3rem;
-  }
-  
-  .strategy-box h3:first-child { margin-top: 0; }
-  
-  .strategy-box p {
-    color: #4b5563;
-  }
-  
-  .tier-section {
-    background: #B3CDE3;
-    border-left: 4px solid #3b82f6;
-    border-radius: 6px;
-    padding: 1rem;
-    margin: 0.8rem 0;
-    color: #1e40af;
-    line-height: 1.7;
-  }
-  
-  .tier-section strong {
-    color: #1e40af;
-  }
-  
-  .methodology-box {
-    background: white;
-    border: 2px solid #1e40af;
-    border-radius: 8px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  }
-  
-  .methodology-box h3 {
-    color: #1e40af;
-    margin-top: 0;
-    font-size: 1.4rem;
-  }
-  
-  .methodology-box p {
-    color: #4b5563;
-  }
-  
-  .scoring-category {
-    background: #B3CDE3;
-    border-left: 4px solid #1e40af;
-    border-radius: 6px;
-    padding: 1rem;
-    margin: 1rem 0;
-  }
-  
-  .scoring-category h4 {
-    color: #1e40af;
-    margin: 0 0 0.5rem 0;
-    font-size: 1.1rem;
-  }
-  
-  .scoring-category p {
-    color: #1e40af;
-  }
-  
-  .threshold-table {
-    width: 100%;
-    margin: 1rem 0;
-    border-collapse: collapse;
-    background: white;
-  }
-  
-  .threshold-table td {
-    padding: 0.7rem;
-    border: 1px solid #cbd5e1;
-    color: #1e40af;
-  }
-  
-  .threshold-table td.critical {
-    background: #fee2e2;
-    font-weight: bold;
-    color: #dc2626;
-  }
-  
-  .threshold-table td.high {
-    background: #ffedd5;
-    font-weight: bold;
-    color: #ea580c;
-  }
-  
-  details {
-    border: 2px solid #1e40af;
-    border-radius: 8px;
-    padding: 1rem;
-    margin: 1rem 0;
-    background: #B3CDE3;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-  }
-  
-  details summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: #1e40af;
-    padding: 0.5rem;
-  }
-  
-  details summary:hover { 
-    color: #3b82f6;
-  }
-  
-  details[open] summary {
-    border-bottom: 2px solid #1e40af;
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
-  }
-  
-  details[open] {
-    background: #B3CDE3;
-  }
-  
-  details > div {
-    background: white;
-    border-radius: 6px;
-    padding: 1rem;
-    margin-top: 0.5rem;
-  }
-</style>
