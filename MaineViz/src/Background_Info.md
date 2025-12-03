@@ -27,20 +27,24 @@ const sectionColors = {
 
 Three Simultaneous Challenges Creating Unprecedented Opportunity
 
+---
+
+
 <div class="hero-stats">
-  <div class="stat">
-    <div class="stat-number">68%</div>
+  <div class="stat" style="background: #E3F2FD;">
+    <div class="stat-number" style="color: #D32F2F;">68%</div>
     <div class="stat-label">Schools exceed 40-year life expectancy</div>
   </div>
-  <div class="stat">
-    <div class="stat-number">186</div>
+  <div class="stat" style="background: #E3F2FD;">
+    <div class="stat-number" style="color: #D32F2F;">186</div>
     <div class="stat-label">Schools with unremediated asbestos</div>
   </div>
-  <div class="stat">
-    <div class="stat-number">114</div>
+  <div class="stat" style="background: #E3F2FD;">
+    <div class="stat-number" style="color: #D32F2F;">114</div>
     <div class="stat-label">Schools closing in next decade</div>
   </div>
 </div>
+
 
 Maine faces a converging infrastructure crisis that presents unprecedented opportunities for strategic intervention. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.
 
@@ -339,7 +343,7 @@ ${selectedSections.includes("Historical Context") ? html`
   body {
     font-family: 'Crimson Pro', Charter, 'Bitstream Charter', 'Sitka Text', Cambria, serif;
     color: var(--theme-foreground);
-    max-width: 1200px;
+    max-width: 1400px
     margin: 0 auto;
     padding: 2rem;
   }
@@ -350,25 +354,75 @@ ${selectedSections.includes("Historical Context") ? html`
     gap: 2rem;
     margin: 2rem 0;
     padding: 1.5rem 0;
-    border-top: 2px solid rgba(0,0,0,0.1);
-    border-bottom: 2px solid rgba(0,0,0,0.1);
   }
 
   .stat {
     text-align: center;
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+    flex: 1;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .stat:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
   }
 
   .stat-number {
-    font-size: 2rem;
-    font-weight: 300;
-    color: var(--theme-foreground);
+    font-size: 3.5rem;
+    font-weight: 700;
     line-height: 1;
+    margin-bottom: 0.75rem;
   }
 
   .stat-label {
-    font-size: 0.85rem;
-    opacity: 0.7;
-    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1a2332;
+    opacity: 0.85;
+  }
+
+  /* Checkbox styling */
+  input[type="checkbox"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #D32F2F;
+    border-radius: 3px;
+    background-color: #E3F2FD;
+    cursor: pointer;
+    position: relative;
+    margin-right: 8px;
+  }
+
+  input[type="checkbox"]:checked {
+    background-color: #D32F2F;
+    border-color: #D32F2F;
+  }
+
+  input[type="checkbox"]:checked::after {
+    content: "✓";
+    position: absolute;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    top: -2px;
+    left: 2px;
+  }
+
+  label {
+    font-weight: 700;
+    color: var(--theme-foreground);
+    cursor: pointer;
+  }
+
+  label:has(input[type="checkbox"]) {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 1.5rem;
+    margin-bottom: 0.5rem;
   }
 
   .section {
