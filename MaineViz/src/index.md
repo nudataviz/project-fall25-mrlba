@@ -776,13 +776,13 @@ mapHeader.innerHTML =
   Maine School Closure Risk (${summaryStats.total} schools)
   </h1>
   <p style="margin: 0 0 0.5rem 0; font-size: 0.8rem; color: #666; font-style: italic;">
-    💡 Click on any school dot to view detailed information
+     Click on any school dot to view detailed information
   </p>
   
   <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
     <div>
       <h4 style="margin: 0 0 0.4rem 0; color: #495057; font-size: 0.85rem; font-weight: 600;">
-        🎯 Risk Distribution
+         Risk Distribution
       </h4>
       <div style="font-size: 0.8rem; line-height: 1.4; color: #495057;">
         <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
@@ -802,7 +802,7 @@ mapHeader.innerHTML =
     
     <div>
       <h4 style="margin: 0 0 0.4rem 0; color: #495057; font-size: 0.85rem; font-weight: 600;">
-        👥 Enrollment Stats
+         Enrollment Stats
       </h4>
       <div style="font-size: 0.8rem; line-height: 1.4; color: #495057;">
         <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
@@ -822,7 +822,7 @@ mapHeader.innerHTML =
     
     <div>
       <h4 style="margin: 0 0 0.4rem 0; color: #495057; font-size: 0.85rem; font-weight: 600;">
-        🌍 Classification
+         Classification
       </h4>
       <div style="font-size: 0.8rem; line-height: 1.4; color: #495057;">
         <div style="display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px solid #e9ecef;">
@@ -872,7 +872,7 @@ const tooltipContent = document.createElement("div");
 tooltipContent.style.cssText = "position: absolute; bottom: 45px; left: 0; background: white; border: 2px solid #007bff; border-radius: 8px; padding: 1rem; width: 400px; max-height: 500px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.3); display: none;";
 tooltipContent.innerHTML = `
   <h4 style="margin: 0 0 0.75rem 0; color: #007bff; font-size: 1rem; border-bottom: 2px solid #007bff; padding-bottom: 0.5rem;">
-    📊 School Closure Risk Algorithm
+     School Closure Risk Algorithm
   </h4>
   <em class="small-disclaimer">Please Note: Default weights and demographic ranges are guesses based upon our limited reading on the subject of school closure risk and should be validated by more research and expert knowledge. For demonstration purposes only.</em>
   <div style="background: #f8f9fa; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
