@@ -7,9 +7,6 @@
 **Status:** Interactive data visualization and analysis tool for the Maine Redevelopment Land Bank Authority
 
 ---
-
-## Quick Start Guide
-
 ### Using This Project
 
 This tool provides four integrated views for analyzing Maine school closure risk:
@@ -68,19 +65,18 @@ This tool provides four integrated views for analyzing Maine school closure risk
 ```
 MaineViz/
 ├── src/
-│   ├── index.md                 # Interactive map with risk analysis
-│   ├── report.md                # High-risk schools rankings
-│   ├── background_info.md       # Infrastructure & historical context
-│   ├── report_mrlba.md          # MRLBA strategic guidance
-│   ├── citations.md             # Data sources & methodology
+│   ├── index.md                  # Interactive map with risk analysis
+│   ├── Background_Info.md        # Infrastructure & historical context
+│   ├── Report_MRLBA.md           # MRLBA strategic guidance
+│   ├── Methodology_Citations.md  # Data sources & methodology
 │   └── data/
-│       ├── demographics.csv     # School demographics & risk scores
+│       ├── demographics.csv      # School demographics & risk scores
 │       ├── school_enrollment_timeseries.csv
 │       ├── tract_child_population.csv
 │       └── epa_sites.csv
-├── docs/                        # Additional documentation
+├── docs/                         # Additional documentation
 ├── package.json
-└── README.md                    # This file
+└── README.md                     # This file
 ```
 
 ## Key Visualizations
