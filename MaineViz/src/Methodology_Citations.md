@@ -232,15 +232,12 @@ By mapping these factors, we identify common characteristics among closed school
 - Format: GeoJSON/Shapefile
 - Used for: Municipal boundary overlays and rural/urban classification
  
-<<<<<<< HEAD
+#### Maine Long-Range Facilities Master Plan for Schools
+- URL: [MSAD 75 Public Forum - Community Feedback Summary](https://resources.finalsite.net/images/v1762289349/link75org/zgrmyxxp1l7vauktqnwj/2025-10-20_MSAD75PublicForum_2-WITHSUMMARYOFCOMMUNITYFEEDBACK.pdf)
+- Format: PDF
+- Note: Recent community vote on policymaking for schools
+ 
 <hr>
-=======
-**Maine Long-Range Facilities Master Plan for Schools**
-- URL: https://resources.finalsite.net/images/v1762289349/link75org/zgrmyxxp1l7vauktqnwj/2025-10-20_MSAD75PublicForum_2-WITHSUMMARYOFCOMMUNITYFEEDBACK.pdf
-- Format PDF
-- Note: Recent vote by the community on policymaking for schools.
----
->>>>>>> 9d651b7c0632d6dba62eb941a861994f212f9672
  
 ### Secondary Sources: Economic and Policy Context
  
