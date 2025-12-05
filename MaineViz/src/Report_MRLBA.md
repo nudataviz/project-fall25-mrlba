@@ -41,16 +41,17 @@ title: High-Risk Schools Report
   .card {
   background: #E3F2FD;
   border: none;
-  border-radius: 12px;
-  padding: 2rem;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
   text-align: center;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .card h2.big {
-  font-size: 3.5rem;
+  font-size: 1.5rem;
   margin: 0;
   font-weight: 700;
+  line-height: 1;
 }
 
 /* Specific color for each card type */
@@ -71,11 +72,12 @@ title: High-Risk Schools Report
 }
 
 .card p {
-  margin: 0.5rem 0 0 0;
+  margin: 0.15rem 0 0 0;
   color: #1a2332;
-  font-size: 0.95rem;
+  font-size: 0.65rem;
   font-weight: 500;
   text-align: center;
+  line-height: 1.1;
 }
   
   .filter-summary {
@@ -122,71 +124,8 @@ title: High-Risk Schools Report
     color: #1a2332;
   }
   
-  .methodology-box {
-    background: white;
-    border: 2px solid #E3F2FD;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  }
-  
-  .methodology-box h3 {
-    color: #1a2332;
-    margin-top: 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-  }
-  
-  .methodology-box p {
-    color: #4b5563;
-  }
-  
-  .scoring-category {
-    background: #E3F2FD;
-    border-left: 4px solid #1976D2;
-    border-radius: 6px;
-    padding: 1rem;
-    margin: 1rem 0;
-  }
-  
-  .scoring-category h4 {
-    color: #1a2332;
-    margin: 0 0 0.5rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-  
-  .scoring-category p {
-    color: #1a2332;
-  }
-  
-  .threshold-table {
-    width: 100%;
-    margin: 1rem 0;
-    border-collapse: collapse;
-    background: white;
-  }
-  
-  .threshold-table td {
-    padding: 0.7rem;
-    border: 1px solid #cbd5e1;
-    color: #1a2332;
-  }
-  
-  .threshold-table td.critical {
-    background: #ffebee;
-    font-weight: bold;
-    color: #D32F2F;
-  }
-  
-  .threshold-table td.high {
-    background: #fff3e0;
-    font-weight: bold;
-    color: #F57C00;
-  }
-  
   details {
-    border: 2px solid #E3F2FD;
+    border: 2px solid #D32F2F;
     border-radius: 12px;
     padding: 1rem;
     margin: 1rem 0;
@@ -197,16 +136,16 @@ title: High-Risk Schools Report
   details summary {
     cursor: pointer;
     font-weight: 600;
-    color: #1a2332;
+    color: #D32F2F;
     padding: 0.5rem;
   }
   
   details summary:hover { 
-    color: #1976D2;
+    color: #B71C1C;
   }
   
   details[open] summary {
-    border-bottom: 2px solid #1976D2;
+    border-bottom: 2px solid #D32F2F;
     margin-bottom: 1rem;
     padding-bottom: 1rem;
   }
@@ -232,9 +171,11 @@ title: High-Risk Schools Report
 
 # Maine School Closure Risk Assessment
 
-*High-Risk Acquisition Targets for MRLBA*
+Maine's schools are closing at an alarming rate due to three converging factors: 
+- **Aging Infrastructure: 68% of buildings exceed 40-year life expectancy**
+- **Declining Enrollment: 73% of districts lost students 2019-2024, totaling 10,000 fewer students statewide**
+- **Shrinking Child Populations: Children under 5 dropped 5% from 2013-2023** 
 
-Analysis identifying schools at highest risk of closure: **CRITICAL** (6.5-10 score) and **HIGH** (4.5-6.4 score).
 ```js
 import * as Plot from "npm:@observablehq/plot";
 import * as d3 from "npm:d3";
@@ -352,7 +293,7 @@ const schoolRiskScores = demographics
 const highRiskSchools = schoolRiskScores.filter(s => s.category === 'CRITICAL' || s.category === 'HIGH');
 ```
 
-<div class="grid grid-cols-4" style="margin: 1.5rem 0;">
+<div class="grid grid-cols-4" style="margin: 0.5rem 0; gap: 0.5rem;">
   <div class="card">
     <h2 class="big">${highRiskSchools.length}</h2>
     <p>High-Risk Schools</p>
@@ -673,57 +614,6 @@ ${resize((width) => Plot.plot({
       </ol>
     </div>
   </div>
-</div>
-
-</details>
-
----
-
-<details>
-<summary><h2 style="display: inline; cursor: pointer;">Methodology <span class="collapse-hint">(Click to Expand)</span></h2></summary>
-
-<div class="methodology-box" style="margin-top: 1.5rem;">
-  <h3>Risk Scoring (0-10 Scale)</h3>
-  
-  <div style="background: #f8f9fa; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
-    <p style="margin: 0 0 0.5rem 0; font-weight: 600; font-size: 0.85rem; color: #495057;">Normalized Risk Score (0-10):</p>
-    <div style="font-family: 'Courier New', monospace; font-size: 0.75rem; line-height: 1.6; color: #212529;">
-      <strong>Raw Score</strong> = <br>
-      &nbsp;&nbsp;(<span style="color: #dc3545;">Enrollment Decline</span> × <strong>${weights.enrollmentDecline.toFixed(1)}</strong>) + <br>
-      &nbsp;&nbsp;(<span style="color: #dc3545;">Child Pop Decline</span> × <strong>${weights.childPopDecline.toFixed(1)}</strong>) + <br>
-      &nbsp;&nbsp;(<span style="color: #ffc107;">Poverty Rate</span> × <strong>${weights.poverty.toFixed(1)}</strong>) + <br>
-      &nbsp;&nbsp;(<span style="color: #ffc107;">Low Education</span> × <strong>${weights.education.toFixed(1)}</strong>) + <br>
-      &nbsp;&nbsp;(<span style="color: #ffc107;">Unemployment</span> × <strong>${weights.unemployment.toFixed(1)}</strong>)
-      <br><br>
-      <strong>Normalized</strong> = (Raw / <strong>${maxPossibleScore.toFixed(1)}</strong>) × 10
-    </div>
-  </div>
-  
-  <div style="font-size: 0.8rem; line-height: 1.5; color: #495057;">
-    <p style="margin: 0 0 0.4rem 0; font-weight: 600;">Factor Definitions:</p>
-    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Enrollment Decline:</strong> 1 if >10% drop over time series, else 0 (Weight: ${weights.enrollmentDecline})</p>
-    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #dc3545;">Child Pop Decline:</strong> 1 if >5% drop in tract's under-5 pop over time, else 0 (Weight: ${weights.childPopDecline})</p>
-    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Poverty Rate:</strong> 0-1 normalized (15-35% range) (Weight: ${weights.poverty})</p>
-    <p style="margin: 0 0 0.3rem 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Low Education:</strong> 0-1 normalized (5-20% bachelor's degree) (Weight: ${weights.education})</p>
-    <p style="margin: 0; padding-left: 0.5rem;"><strong style="color: #ffc107;">Unemployment:</strong> 0-1 normalized (5-15% range) (Weight: ${weights.unemployment})</p>
-  </div>
-
-  <table class="threshold-table">
-    <tr>
-      <td><strong>6.5-10</strong></td>
-      <td class="critical">CRITICAL</td>
-      <td>1-3 years</td>
-    </tr>
-    <tr>
-      <td><strong>4.5-6.4</strong></td>
-      <td class="high">HIGH</td>
-      <td>3-5 years</td>
-    </tr>
-  </table>
-  
-  <p style="margin-top: 1rem; font-size: 0.75rem; font-style: italic; color: #666;">
-    <strong>Note:</strong> Default weights prioritize enrollment and demographic trends. Economic factors (poverty, education, unemployment) are currently weighted at 0 but can be adjusted based on policy priorities.
-  </p>
 </div>
 
 </details>

@@ -25,10 +25,11 @@ const sectionColors = {
 
 # Maine School Infrastructure Crisis Background Information
 
-Three Simultaneous Challenges Creating Unprecedented Opportunity
+Maine's schools are closing at an alarming rate due to three converging factors: aging infrastructure, declining enrollment, and shrinking child populations. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.
+
+**Three Simultaneous Challenges Creating Unprecedented Opportunity**
 
 ---
-
 
 <div class="hero-stats">
   <div class="stat" style="background: #E3F2FD;">
@@ -36,21 +37,19 @@ Three Simultaneous Challenges Creating Unprecedented Opportunity
     <div class="stat-label">Schools exceed 40-year life expectancy</div>
   </div>
   <div class="stat" style="background: #E3F2FD;">
-    <div class="stat-number" style="color: #D32F2F;">186</div>
-    <div class="stat-label">Schools with unremediated asbestos</div>
+    <div class="stat-number" style="color: #D32F2F;">73%</div>
+    <div class="stat-label">Districts lost students 2019-2024</div>
+    <div class="stat-detail">10,000 fewer students statewide</div>
   </div>
   <div class="stat" style="background: #E3F2FD;">
-    <div class="stat-number" style="color: #D32F2F;">114</div>
-    <div class="stat-label">Schools closing in next decade</div>
+    <div class="stat-number" style="color: #D32F2F;">5%</div>
+    <div class="stat-label">Decline in children under 5 (2013-2023)</div>
+    <div class="stat-detail">From 65,014 to 61,645</div>
   </div>
 </div>
 
-
-Maine faces a converging infrastructure crisis that presents unprecedented opportunities for strategic intervention. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.
-
-The Maine Redevelopment Land Bank Authority (MRLBA) can lead strategic land acquisition, environmental remediation, community revitalization, and policy innovation to transform this crisis into opportunity. Select topics below to explore detailed background information.
-
 ---
+
 ```js
 const selectedSections = view(Inputs.checkbox([
   "Infrastructure Statistics",
@@ -62,6 +61,7 @@ const selectedSections = view(Inputs.checkbox([
   "Historical Context"
 ], {value: [], label: "Select sections to explore:"}));
 ```
+
 ```js
 const comparisonStats = [
   {metric: "pK-8 Schools Average Age", value: 57, benchmark: 40, status: "43% over"},
@@ -159,6 +159,7 @@ const sinclairEras = [
 ```
 
 ---
+
 ```js
 html`<div>
 ${selectedSections.includes("Infrastructure Statistics") ? html`
@@ -385,6 +386,13 @@ ${selectedSections.includes("Historical Context") ? html`
     font-weight: 500;
     color: #1a2332;
     opacity: 0.85;
+  }
+
+  .stat-detail {
+    font-size: 0.85rem;
+    color: #666;
+    font-style: italic;
+    margin-top: 0.5rem;
   }
 
   /* Checkbox styling */
