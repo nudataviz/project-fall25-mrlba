@@ -25,7 +25,8 @@ const sectionColors = {
 
 # Maine School Infrastructure Crisis Background Information
 
-Maine's schools are closing at an alarming rate due to three converging factors: aging infrastructure, declining enrollment, and shrinking child populations. This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.
+Maine's schools are closing at an alarming rate due to three converging factors: aging infrastructure, declining enrollment, and shrinking child populations. 
+This page provides comprehensive background on the scale and nature of the challenges facing Maine's school system.
 
 **Three Simultaneous Challenges Creating Unprecedented Opportunity**
 
