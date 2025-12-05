@@ -203,7 +203,7 @@ Scores normalized to 0-10 scale with configurable weights.
 
 | Name | Role |
 |------|------|
-| Rachel Schoenberg | **Team Lead** - Project management, data analysis, visualization design |
+| Rachel Schoenberg | **Team Lead** |
 | Cody Snow | Member |
 | Hardik Bishnoi | Member |
 
